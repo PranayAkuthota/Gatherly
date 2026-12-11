@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 /home/claude/gatherly
+
+ ❯ tests/integration/auth/register.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/auth/register.test.ts [ tests/integration/auth/register.test.ts ]
+Error: Cannot find module '../generated/prisma/client.js' imported from /home/claude/gatherly/src/db/client.ts
+ ❯ src/db/client.ts:2:1
+      1| import { PrismaPg } from '@prisma/adapter-pg';
+      2| import { PrismaClient } from '../generated/prisma/client.js';
+       | ^
+      3|
+      4| // Shared Prisma client. It reads DATABASE_URL when first imported, so…
+ ❯ tests/support/database.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  08:46:37
+   Duration  839ms (setup 46%, transform 29%, worker 24%, environment 1%)
+

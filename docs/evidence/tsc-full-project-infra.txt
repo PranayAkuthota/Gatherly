@@ -1,0 +1,2 @@
+src/db/client.ts(2,30): error TS2307: Cannot find module '../generated/prisma/client.js' or its corresponding type declarations.
+exit=1

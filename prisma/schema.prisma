@@ -1,0 +1,9 @@
+// Prisma schema. No models yet: the users model belongs to the registration implementation slice.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

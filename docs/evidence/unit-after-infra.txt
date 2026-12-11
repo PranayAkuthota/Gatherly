@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /home/claude/gatherly
+
+ ✓ tests/unit/auth/validation.test.ts (29 tests) 16ms
+ ✓ tests/unit/support/databaseGuard.test.ts (37 tests) 13ms
+
+ Test Files  2 passed (2)
+      Tests  66 passed (66)
+   Start at  08:29:21
+   Duration  405ms (import 40%, tests 35%, transform 13%, worker 12%)
+
+exit=0

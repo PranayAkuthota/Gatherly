@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /home/claude/gatherly
+
+ ❯ tests/unit/support/databaseGuard.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/support/databaseGuard.test.ts [ tests/unit/support/databaseGuard.test.ts ]
+Error: Cannot find module '../../support/databaseGuard.js' imported from /home/claude/gatherly/tests/unit/support/databaseGuard.test.ts
+ ❯ tests/unit/support/databaseGuard.test.ts:2:1
+      1| import { describe, it, expect } from 'vitest';
+      2| import { assertSafeTestDatabaseUrl, DatabaseGuardError } from '../../s…
+       | ^
+      3|
+      4| // Guard for integration tests. It must fail closed: any URL that is n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  08:17:47
+   Duration  240ms (worker 98%, environment 2%)
+
