@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/modules",
+    "src/app.ts",
+    "src/config.ts",
+    "tests/unit",
+    "tests/support/databaseGuard.ts"
+  ]
+}

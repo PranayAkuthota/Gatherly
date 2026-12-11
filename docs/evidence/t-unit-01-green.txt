@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 /home/claude/gatherly
+
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.01 normalises a valid email by trimming and lowercasing 3ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.02 accepts a 254-character email surrounded by spaces, measured after trimming 1ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.03 rejects a 255-character email with an email field error 1ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice@" 1ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice" 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "a b@x.com" 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "@x.com" 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice@@x.com" 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice@localhost" 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.05 rejects empty or whitespace-only email "" 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.05 rejects empty or whitespace-only email "   " 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value 42 without coercion 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value null without coercion 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value "a@b.co" without coercion 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value {"e":"a@b.co"} without coercion 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.07 email error output does not echo the submitted value 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.08 accepts exactly 8 characters 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.09 rejects 7 characters with a password field error 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.10 accepts exactly 72 bytes of ASCII 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.11 rejects 73 bytes and never produces a truncated value 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.12 counts UTF-8 bytes, not characters, for the maximum 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.13 measures minimum in code points and maximum in bytes 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.14 stores the password exactly as provided, without trimming 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.15 rejects a whitespace-only password of eight spaces 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.16 rejects non-string password value 12345678 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.16 rejects non-string password value "abcdefgh" 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.16 rejects non-string password value null 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.17 rejects a missing password 0ms
+ ✓ tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.18 password error output does not echo the submitted value 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: accepted URLs > accepts a local PostgreSQL test URL 2ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: accepted URLs > accepts a local PostgreSQL test URL 1ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: accepted URLs > accepts a local PostgreSQL test URL 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: accepted URLs > accepts a local PostgreSQL test URL 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: accepted URLs > accepts a local PostgreSQL test URL 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: missing or malformed input > rejects missing or blank value undefined 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: missing or malformed input > rejects missing or blank value "" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: missing or malformed input > rejects missing or blank value "   " 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: missing or malformed input > rejects malformed value "not a url" 1ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: missing or malformed input > rejects malformed value "postgresql://" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: missing or malformed input > rejects malformed value "localhost/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: missing or malformed input > rejects malformed value "postgresql://app@localhost" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: scheme > rejects non-PostgreSQL scheme in "mysql://app:SECRET-PLACEHOLDER-9f3a@localhost:3306/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: scheme > rejects non-PostgreSQL scheme in "http://localhost/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: scheme > rejects non-PostgreSQL scheme in "file:///tmp/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: scheme > rejects non-PostgreSQL scheme in "sqlite:///gatherly_test.db" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@db.example.com:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@10.0.0.5:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@0.0.0.0:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@localhost.example.com:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@127.0.0.1.example.com:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@[::ffff:127.0.0.1]:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@localhost,db.example.com:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: host > rejects a non-local or ambiguous host in "postgresql://app:SECRET-PLACEHOLDER-9f3a@LOCALHOST.example.com:5432/gatherly_test" 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: query parameters that could redirect the connection > rejects query parameter ?host=db.example.com 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: query parameters that could redirect the connection > rejects query parameter ?hostaddr=10.0.0.5 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: query parameters that could redirect the connection > rejects query parameter ?dbname=gatherly 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: query parameters that could redirect the connection > rejects query parameter ?service=production 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: query parameters that could redirect the connection > rejects query parameter ?sslmode=disable 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: database name > rejects database path /gatherly 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: database name > rejects database path /gatherly_testing 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: database name > rejects database path /gatherly_test_old 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: database name > rejects database path /_test 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: database name > rejects database path / 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: database name > rejects database path /nested/gatherly_test 0ms
+ ✓ tests/unit/support/databaseGuard.test.ts > integration database guard: error output > never includes the connection secret in any error message 1ms
+
+ Test Files  2 passed (2)
+      Tests  66 passed (66)
+   Start at  08:18:54
+   Duration  405ms (transform 42%, import 28%, tests 22%, worker 7%)
+

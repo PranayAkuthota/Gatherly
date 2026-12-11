@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateEmail, validatePassword } from '../../../src/modules/auth/validation';
+import { validateEmail, validatePassword } from '../../../src/modules/auth/validation.js';
 
 // Contract under test (defined by these tests, implemented later):
 //   validateEmail(input: unknown)    -> { ok: true; value: string } | { ok: false; errors: { field: 'email'; message: string }[] }

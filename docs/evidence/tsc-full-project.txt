@@ -1,0 +1,3 @@
+tests/integration/auth/register.test.ts(4,27): error TS2307: Cannot find module '../../../src/app.js' or its corresponding type declarations.
+tests/support/database.ts(1,24): error TS2307: Cannot find module '../../src/db/client.js' or its corresponding type declarations.
+tests/support/testConfig.ts(1,32): error TS2307: Cannot find module '../../src/config.js' or its corresponding type declarations.
