@@ -1,0 +1,403 @@
+
+ RUN  v5.1.2 /home/claude/gatherly
+
+ ❯ tests/unit/auth/validation.test.ts (29 tests | 29 failed) 33ms
+   ❯ T-UNIT-01: email validation (16)
+     × 01.01 normalises a valid email by trimming and lowercasing 13ms
+     × 01.02 accepts a 254-character email surrounded by spaces, measured after trimming 2ms
+     × 01.03 rejects a 255-character email with an email field error 1ms
+     × 01.04 rejects malformed email "alice@" 1ms
+     × 01.04 rejects malformed email "alice" 0ms
+     × 01.04 rejects malformed email "a b@x.com" 1ms
+     × 01.04 rejects malformed email "@x.com" 1ms
+     × 01.04 rejects malformed email "alice@@x.com" 0ms
+     × 01.04 rejects malformed email "alice@localhost" 1ms
+     × 01.05 rejects empty or whitespace-only email "" 1ms
+     × 01.05 rejects empty or whitespace-only email "   " 0ms
+     × 01.06 rejects non-string email value 42 without coercion 0ms
+     × 01.06 rejects non-string email value null without coercion 0ms
+     × 01.06 rejects non-string email value "a@b.co" without coercion 0ms
+     × 01.06 rejects non-string email value {"e":"a@b.co"} without coercion 0ms
+     × 01.07 email error output does not echo the submitted value 0ms
+   ❯ T-UNIT-01: password validation (13)
+     × 01.08 accepts exactly 8 characters 0ms
+     × 01.09 rejects 7 characters with a password field error 0ms
+     × 01.10 accepts exactly 72 bytes of ASCII 0ms
+     × 01.11 rejects 73 bytes and never produces a truncated value 0ms
+     × 01.12 counts UTF-8 bytes, not characters, for the maximum 4ms
+     × 01.13 measures minimum in code points and maximum in bytes 0ms
+     × 01.14 stores the password exactly as provided, without trimming 1ms
+     × 01.15 rejects a whitespace-only password of eight spaces 0ms
+     × 01.16 rejects non-string password value 12345678 0ms
+     × 01.16 rejects non-string password value "abcdefgh" 0ms
+     × 01.16 rejects non-string password value null 0ms
+     × 01.17 rejects a missing password 0ms
+     × 01.18 password error output does not echo the submitted value 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 29 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.01 normalises a valid email by trimming and lowercasing
+AssertionError: expected { ok: 'NOT_IMPLEMENTED' } to deeply equal { Object (ok, value) }
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
+-   "value": "alice@example.com",
++   "ok": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/unit/auth/validation.test.ts:25:20
+     23|   it('01.01 normalises a valid email by trimming and lowercasing', () …
+     24|     const result = validateEmail('  Alice@Example.COM ');
+     25|     expect(result).toEqual({ ok: true, value: 'alice@example.com' });
+       |                    ^
+     26|   });
+     27|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.02 accepts a 254-character email surrounded by spaces, measured after trimming
+AssertionError: expected 'NOT_IMPLEMENTED' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:34:23
+     32|     const result = validateEmail(`  ${address}  `);
+     33|
+     34|     expect(result.ok).toBe(true);
+       |                       ^
+     35|     if (result.ok) expect(result.value).toHaveLength(254);
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.03 rejects a 255-character email with an email field error
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:44:23
+     42|     const result = validateEmail(address);
+     43|
+     44|     expect(result.ok).toBe(false);
+       |                       ^
+     45|     if (!result.ok) expect(result.errors).toContainEqual(expect.object…
+     46|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice@"
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice"
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "a b@x.com"
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "@x.com"
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice@@x.com"
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.04 rejects malformed email "alice@localhost"
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:52:25
+     50|     (input) => {
+     51|       const result = validateEmail(input);
+     52|       expect(result.ok).toBe(false);
+       |                         ^
+     53|       if (!result.ok) expect(result.errors).toContainEqual(expect.obje…
+     54|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.05 rejects empty or whitespace-only email ""
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.05 rejects empty or whitespace-only email "   "
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:59:23
+     57|   it.each(['', '   '])('01.05 rejects empty or whitespace-only email %…
+     58|     const result = validateEmail(input);
+     59|     expect(result.ok).toBe(false);
+       |                       ^
+     60|   });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value 42 without coercion
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value null without coercion
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value "a@b.co" without coercion
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.06 rejects non-string email value {"e":"a@b.co"} without coercion
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:66:25
+     64|     (input) => {
+     65|       const result = validateEmail(input);
+     66|       expect(result.ok).toBe(false);
+       |                         ^
+     67|     },
+     68|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: email validation > 01.07 email error output does not echo the submitted value
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:74:23
+     72|     const result = validateEmail(submitted);
+     73|
+     74|     expect(result.ok).toBe(false);
+       |                       ^
+     75|     expect(JSON.stringify(result)).not.toContain(submitted);
+     76|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.08 accepts exactly 8 characters
+AssertionError: expected 'NOT_IMPLEMENTED' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:82:23
+     80|   it('01.08 accepts exactly 8 characters', () => {
+     81|     const result = validatePassword('abcdefgh');
+     82|     expect(result.ok).toBe(true);
+       |                       ^
+     83|   });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.09 rejects 7 characters with a password field error
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:87:23
+     85|   it('01.09 rejects 7 characters with a password field error', () => {
+     86|     const result = validatePassword('abcdefg');
+     87|     expect(result.ok).toBe(false);
+       |                       ^
+     88|     if (!result.ok) expect(result.errors).toContainEqual(expect.object…
+     89|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.10 accepts exactly 72 bytes of ASCII
+AssertionError: expected 'NOT_IMPLEMENTED' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:97:23
+     95|     const result = validatePassword(password);
+     96|
+     97|     expect(result.ok).toBe(true);
+       |                       ^
+     98|   });
+     99|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.11 rejects 73 bytes and never produces a truncated value
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:106:23
+    104|     const result = validatePassword(password);
+    105|
+    106|     expect(result.ok).toBe(false);
+       |                       ^
+    107|     // A rejected result must not carry a (possibly truncated) value f…
+    108|     expect('value' in result).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.12 counts UTF-8 bytes, not characters, for the maximum
+AssertionError: expected 'NOT_IMPLEMENTED' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:120:43
+    118|     expect(Buffer.byteLength(nineteen, 'utf8')).toBe(76);
+    119|
+    120|     expect(validatePassword(eighteen).ok).toBe(true);
+       |                                           ^
+    121|     expect(validatePassword(nineteen).ok).toBe(false);
+    122|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.13 measures minimum in code points and maximum in bytes
+AssertionError: expected 'NOT_IMPLEMENTED' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:131:50
+    129|     expect([...sevenCodePoints]).toHaveLength(7);
+    130|
+    131|     expect(validatePassword(eightCodePoints).ok).toBe(true);
+       |                                                  ^
+    132|     expect(validatePassword(sevenCodePoints).ok).toBe(false);
+    133|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.14 stores the password exactly as provided, without trimming
+AssertionError: expected { ok: 'NOT_IMPLEMENTED' } to deeply equal { ok: true, value: '  abcdefgh  ' }
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
+-   "value": "  abcdefgh  ",
++   "ok": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/unit/auth/validation.test.ts:140:20
+    138|     const result = validatePassword(password);
+    139|
+    140|     expect(result).toEqual({ ok: true, value: password });
+       |                    ^
+    141|   });
+    142|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.15 rejects a whitespace-only password of eight spaces
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:145:23
+    143|   it('01.15 rejects a whitespace-only password of eight spaces', () =>…
+    144|     const result = validatePassword('        ');
+    145|     expect(result.ok).toBe(false);
+       |                       ^
+    146|     if (!result.ok) expect(result.errors).toContainEqual(expect.object…
+    147|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.16 rejects non-string password value 12345678
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.16 rejects non-string password value "abcdefgh"
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.16 rejects non-string password value null
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:151:23
+    149|   it.each([12345678, ['abcdefgh'], null])('01.16 rejects non-string pa…
+    150|     const result = validatePassword(input);
+    151|     expect(result.ok).toBe(false);
+       |                       ^
+    152|   });
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.17 rejects a missing password
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:156:23
+    154|   it('01.17 rejects a missing password', () => {
+    155|     const result = validatePassword(undefined);
+    156|     expect(result.ok).toBe(false);
+       |                       ^
+    157|     if (!result.ok) expect(result.errors).toContainEqual(expect.object…
+    158|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/18]⎯
+
+ FAIL  tests/unit/auth/validation.test.ts > T-UNIT-01: password validation > 01.18 password error output does not echo the submitted value
+AssertionError: expected 'NOT_IMPLEMENTED' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"NOT_IMPLEMENTED"
+
+ ❯ tests/unit/auth/validation.test.ts:163:23
+    161|     const result = validatePassword(SECRET_PASSWORD_MARKER);
+    162|
+    163|     expect(result.ok).toBe(false);
+       |                       ^
+    164|     expect(JSON.stringify(result)).not.toContain(SECRET_PASSWORD_MARKE…
+    165|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  29 failed (29)
+   Start at  08:08:11
+   Duration  248ms (tests 55%, import 24%, transform 12%, worker 8%)
+
