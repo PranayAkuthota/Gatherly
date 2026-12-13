@@ -683,3 +683,930 @@ At the end, provide a submission-readiness report listing completed deliverables
 <ADDITIONAL_METADATA>
 The current local time is: 2026-12-13T16:43:09+05:30.
 </ADDITIONAL_METADATA>
+
+## Assistant (step 365, 2026-12-13T11:14:52Z)
+
+Running the full verification suite across backend and frontend tests, typechecks, builds, and migration status; I will continue with the commit and submission ZIP as soon as it completes.
+
+## Assistant (step 376, 2026-12-13T11:15:19Z)
+
+**P4 — Documentation and submission preparation** is complete.
+
+---
+
+### 1. Completed Deliverables
+- **[README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/README.md):** Full project overview, architecture & Mermaid diagram, database schema, complete API endpoint reference, prerequisites & installation, `.env` & JWT secret generation instructions (`openssl rand -base64 32`), PostgreSQL/migration/admin-seed guide, run/test/build commands, verified test counts, known limitations, and **"My AI Usage"**.
+- **[.env.example](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/.env.example):** Placeholder environment variables only (no secrets or `.env.test` values).
+- **[prompts/](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/README.md):**
+  - [prompts/session-antigravity-2026-12-13.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/session-antigravity-2026-12-13.md): Complete unedited user prompts and assistant responses from this session (`P0`–`P4`), with local home paths redacted to `<USER_HOME>`.
+  - [prompts/README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/README.md): Explicitly discloses what is included and identifies the missing pre-handover exports.
+- **Submission Archive:** [gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip) (`604 KB`), containing tracked source (`src/`, `frontend/src/`), `prisma/` migrations, `tests/`, `docs/`, `README.md`, `.env.example`, `prompts/`, and `.git/` history, while excluding `.env.test`, `node_modules/`, `dist/`, `frontend/dist/`, `src/generated/`, `frontend/tsconfig.tsbuildinfo`, and `inspect-gatherly.sh`.
+
+---
+
+### 2. Missing / Open Requirements (Honest Disclosure)
+1. **Pre-handover Claude Code transcripts:** The earlier sessions that created commits `5d68009` through `def3721` (and initial `T-DB-01` scaffolding) ran in a separate environment and their raw chat exports are not present in this repository. They are documented as missing in [prompts/README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/README.md) and [README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/README.md) rather than fabricated.
+2. **Playwright E2E tests & UI screenshots:** `D-01` listed Playwright in the stack, and no Playwright browser E2E suite or live UI screenshots were created in this pass. Frontend behavior is verified via React Testing Library (`jsdom`) + `fetch` mocks matching backend contracts, and backend endpoints are verified end-to-end against `gatherly_test` via Supertest.
+3. **Not pushed to GitHub (`origin`):** Per your instructions, local commits have not been pushed (`master` is ahead of `origin/master` by 7 commits).
+
+---
+
+### 3. Verified Test, Build & Migration Results
+All checks ran cleanly on the final codebase before creating the P4 documentation commit:
+- **`npm run test:unit`:** **8 files, 110/110 passed**
+- **`npm run test:integration` (`gatherly_test`):** **8 files, 43/43 passed**
+- **`npx tsc --noEmit` & `npx tsc -p tsconfig.unit-check.json --noEmit`:** **Passed (0 errors)**
+- **`npm run build` (`tsc -p tsconfig.build.json`):** **Passed**
+- **`npm --prefix frontend test`:** **4 files, 9/9 passed**
+- **`npm --prefix frontend run typecheck` & `npm --prefix frontend run build`:** **Passed**
+- **`npm run db:test -- migrate status`:** **2 migrations applied (`20261212150000_create_users`, `20261213163000_create_events_and_bookings`), Database schema is up to date!**
+
+---
+
+### 4. Git Status & ZIP Location
+- **Latest commit on `master`:** `dec99e7` — `docs: add README, .env.example, and redacted AI session transcripts` (ahead of `origin/master` by 7 commits; not pushed).
+- **Preserved untracked files:** [inspect-gatherly.sh](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/inspect-gatherly.sh), [tests/support/testApp.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/support/testApp.ts), and the generated [gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip).
+- **Exact ZIP location:** `<USER_HOME>/Downloads/All resumes/Gatherly/gatherly-submission.zip`
+
+## User (step 377, 2026-12-13T11:16:49Z)
+
+<USER_REQUEST>
+We are at the final submission stage. Do not implement new features or redesign anything.
+
+Perform a final local end-to-end smoke test of Gatherly.
+
+1. Start the backend using the documented development command.
+2. Start the frontend using the documented development command.
+3. Verify that the frontend opens in a browser.
+4. Verify the actual user journey against the real local backend:
+   - Register a new customer.
+   - Log in.
+   - Browse upcoming events.
+   - Search and filter events.
+   - Book tickets.
+   - View My Bookings.
+   - Cancel a booking before the event starts.
+5. Verify admin login and event creation/editing/add-seats/deletion where feasible.
+6. Check browser console and backend logs for errors.
+7. Verify the frontend API proxy works.
+8. Stop the development servers cleanly.
+
+Also inspect the existing ZIP:
+- Confirm it contains every required tracked source, migration, test and documentation file.
+- Check whether tests/support/testApp.ts is needed and whether it is included.
+- Confirm no credentials or .env.test are present.
+- Verify the archive opens and its contents are valid.
+
+Do not modify database schemas or reset any database. Use only gatherly_test for test data. Do not touch founderreach or founderreach_test.
+
+Do not push to GitHub or deploy.
+
+Report actual manual smoke-test results, any failures, ZIP integrity, and final Git status. If a step cannot be completed, disclose it clearly.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T16:46:49+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 392, 2026-12-13T11:17:32Z)
+
+Launched the backend (`localhost:3000`, targeting `gatherly_test`) and frontend (`localhost:5173`) servers, and delegated the live browser smoke test to the browser subagent; waiting for its results.
+
+## Assistant (step 412, 2026-12-13T11:18:13Z)
+
+### 1. Live Smoke-Test Results
+
+#### Servers & Proxy
+- **Backend (`dist/server.js` on `http://localhost:3000`, connected to `gatherly_test`):** Started cleanly (`Gatherly API listening on port 3000`).
+- **Frontend (`npm --prefix frontend run dev` on `http://localhost:5173`):** Started cleanly (`VITE v7.3.8 ready`).
+- **Clean shutdown:** Both dev server daemons were stopped cleanly after testing.
+
+#### Browser Verification (Blocked — Disclosed Honestly)
+- **Step 3 & Step 6 (opening in a live Chrome browser & inspecting Chrome DevTools browser console):** **Blocked / Could not be completed.** When delegated to the `browser` subagent, it reported that the `chrome_devtools` MCP server is not available in this session (no Chrome/DevTools tools loaded). As a result, interactive Chrome rendering and live browser console output were **not** observed.
+  - To enable Chrome DevTools MCP if you want to re-run interactive browser verification, check Chrome's `DevToolsActivePort` / remote debugging (`chrome://inspect/#remote-debugging`) and ensure no conflicting debug port processes are running.
+
+#### End-to-End Proxy & User Journey Verification (`http://localhost:5173` → `http://localhost:3000`)
+Because `chrome_devtools` was unavailable, the live end-to-end journey was exercised directly against the running Vite dev server (`http://localhost:5173`, proxying `/api/*` to the running backend on `localhost:3000`):
+- **Frontend serving:** `GET http://localhost:5173/` → `200 OK` (returned `Gatherly` HTML shell).
+- **Admin seed & login:** Seeded `smoke-admin@gatherly.test` into `gatherly_test` via `dist/scripts/seedAdmin.js` (`Admin account created`), then `POST /api/auth/login` via proxy → `200 OK`.
+- **Admin event lifecycle via proxy:**
+  - `POST /api/events` (`SMOKE-JAZZ-01`, `49950` paise, 10 seats) → `201`
+  - `PATCH /api/events/:id` (updated name to `Smoke Jazz Festival Live`) → `200`
+  - `POST /api/events/:id/seats` (`+5` seats → `15/15`) → `200`
+  - `POST /api/events` + `DELETE /api/events/:id` (`SMOKE-DEL-02`) → `201` then `204`
+- **Customer journey via proxy:**
+  - `POST /api/auth/register` (`smoke-cust@gatherly.test`) → `201` (`CUSTOMER`)
+  - `POST /api/auth/login` → `200`
+  - `GET /api/events` + search/filters (`?q=Jazz&category=Music&minPricePaise=10000` returned 1 match; `?q=NoSuchEvent999` returned 0) → `200`
+  - `POST /api/bookings` (quantity `2` → `totalPricePaise: "99900"`) → `201`
+  - `GET /api/bookings/me` (confirmed booking visible) → `200`
+  - `POST /api/bookings/:id/cancel` → `200` (`status: "CANCELLED"`), verified `GET /api/events/:id` restored `seatsAvailable` to `15`.
+- **Backend & Vite logs:** All 15 proxied backend requests completed with `200`/`201`/`204`, zero error log entries, and zero secrets, request bodies, or `Authorization` headers logged; Vite startup log showed zero errors.
+
+---
+
+### 2. Submission ZIP Inspection ([gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip))
+- **Archive integrity (`unzip -t -q gatherly-submission.zip`):** **Passed** (`No errors detected in compressed data of gatherly-submission.zip`).
+- **Required files verified present:** [README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/README.md), [.env.example](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/.env.example), [package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json), [prisma/schema.prisma](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prisma/schema.prisma), both migrations under `prisma/migrations/`, [prompts/README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/README.md), [prompts/session-antigravity-2026-12-13.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/session-antigravity-2026-12-13.md), [frontend/package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/package.json), [frontend/src/App.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/App.tsx), plus `src/`, `tests/`, `docs/`, and `.git/`.
+- **Sensitive / excluded files check:** Confirmed **0** occurrences of `.env.test`, `.env`, `node_modules`, `/dist/`, `src/generated`, `tsbuildinfo`, or `inspect-gatherly.sh`.
+- **`tests/support/testApp.ts` check:** Not included in the ZIP (preserved as untracked locally). It is **not needed** — `grep` across `src/`, `tests/`, and `frontend/` confirms nothing imports or calls it (all integration tests use [tests/support/authTestApp.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/support/authTestApp.ts)).
+
+---
+
+### 3. Final Git Status
+- **Branch:** `master` at `dec99e7` (ahead of `origin/master` by 7 commits; **not pushed** to GitHub).
+- **Modified tracked files:** None.
+- **Untracked files preserved:** [gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip), [inspect-gatherly.sh](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/inspect-gatherly.sh), [tests/support/testApp.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/support/testApp.ts).
+
+## User (step 413, 2026-12-13T11:20:15Z)
+
+<USER_REQUEST>
+Final GitHub synchronization for Gatherly.
+
+The final verification and submission ZIP checks are complete.
+
+Before pushing:
+1. Confirm current branch is master.
+2. Confirm origin is https://github.com/PranayAkuthota/Gatherly.git.
+3. Confirm HEAD is dec99e7 and there are exactly 7 commits ahead of origin/master.
+4. Confirm no modified tracked files.
+5. Confirm the existing remote branch has not advanced unexpectedly.
+
+If all checks match, push master to origin using a normal fast-forward push. Do not force-push.
+
+Preserve all local untracked files. Do not upload .env.test, node_modules, generated secrets or the ZIP unless explicitly instructed.
+
+After pushing, verify local and remote commit hashes match and report the GitHub repository URL. 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T16:50:15+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 420, 2026-12-13T11:20:35Z)
+
+GitHub synchronization is complete.
+
+### 1. Pre-Push Verification
+- **Branch:** `master`
+- **Remote (`origin`):** `https://github.com/PranayAkuthota/Gatherly.git`
+- **Local `HEAD`:** `dec99e76634132622d906c417ac1e27d5d834d1a` (`7` commits ahead of `def372100ab73f13aa95e0de84062039260778ba`)
+- **Modified tracked files:** `0`
+- **Remote branch check (`git ls-remote origin refs/heads/master`):** Confirmed at `def372100ab73f13aa95e0de84062039260778ba` (no unexpected advancement).
+
+### 2. Push & Post-Push Verification
+- **Command:** `git push origin master` (`def3721..dec99e7 master -> master`, fast-forward push)
+- **Local `HEAD`:** `dec99e76634132622d906c417ac1e27d5d834d1a`
+- **Local `origin/master`:** `dec99e76634132622d906c417ac1e27d5d834d1a`
+- **Remote `refs/heads/master`:** `dec99e76634132622d906c417ac1e27d5d834d1a` (exact match)
+- **GitHub Repository URL:** https://github.com/PranayAkuthota/Gatherly.git
+- **Preserved local untracked files (not pushed):** [gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip), [inspect-gatherly.sh](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/inspect-gatherly.sh), [tests/support/testApp.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/support/testApp.ts).
+
+## User (step 421, 2026-12-13T11:27:35Z)
+
+<USER_REQUEST>
+Inspect my existing Gatherly repository at:
+
+`<USER_HOME>/Downloads/All resumes/Gatherly`
+
+I am deploying ONLY the Express + TypeScript backend to Render using its strictly free instance.
+
+Do not modify any files yet.
+
+Inspect the actual project structure, package.json files, TypeScript configuration, Prisma configuration, server entry point, and environment variable handling.
+
+Report the exact:
+1. Render Root Directory.
+2. Build Command.
+3. Start Command.
+4. Required production environment variables and their purposes.
+5. Whether the server correctly listens on Render's PORT environment variable.
+6. Whether Prisma Client generation is included in the build.
+7. Whether production migrations can safely run using `prisma migrate deploy`.
+8. Any deployment blockers, especially CORS and frontend API configuration.
+
+Do not expose, print, or modify any database passwords, JWT secrets, or other credentials. Do not change the existing test database safety protections.
+
+Return only verified details from the actual repository.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T16:57:35+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 437, 2026-12-13T11:27:47Z)
+
+Inspection of `<USER_HOME>/Downloads/All resumes/Gatherly` is complete. No files or secrets were modified or exposed.
+
+---
+
+### 1. Render Root Directory
+- `.` (leave blank / repository root).
+  - The backend [package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json), [tsconfig.build.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tsconfig.build.json), [prisma.config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prisma.config.ts), `prisma/`, and `src/` are all at the repo root (`frontend/` is a separate subproject).
+
+---
+
+### 2. Build Command
+- **Required Build Command for the current repository:**
+  ```sh
+  npm ci --include=dev && npx prisma generate && npm run build
+  ```
+- **Why:**
+  - `prisma`, `typescript`, and `@types/*` are in `devDependencies` in [package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json#L15-L26), so `--include=dev` is required if `NODE_ENV=production` is set during Render's build.
+  - [src/generated/](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/.gitignore#L9) is gitignored, and [package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json#L7) `"build"` (`tsc -p tsconfig.build.json`) compiles `src/` (including `src/generated/prisma/*.ts`) into `dist/` — so `npx prisma generate` must run before `npm run build`.
+  - [prisma.config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prisma.config.ts#L8) calls `env('DATABASE_URL')`, so `DATABASE_URL` must be set in Render's environment variables before the build runs.
+
+---
+
+### 3. Start Command
+- **Documented Start Command:**
+  ```sh
+  npm start
+  ```
+  which executes `node --env-file-if-exists=.env dist/server.js` ([package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json#L8)). Because `--env-file-if-exists=.env` is a safe no-op when `.env` is absent, `dist/server.js` reads Render's injected `process.env` directly.
+- **Note for migrations on Render Free Tier:** Since Render's free web service tier has no Pre-Deploy Command or SSH shell, either run migrations from your local machine against Render's external PostgreSQL URL before starting, or chain it in the Start Command:
+  ```sh
+  npx prisma migrate deploy && npm start
+  ```
+
+---
+
+### 4. Required Production Environment Variables
+Verified in [src/config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/config.ts#L53-L93) and [src/scripts/seedAdmin.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/scripts/seedAdmin.ts):
+
+| Variable | Required? | Purpose & Validation |
+|---|---|---|
+| `DATABASE_URL` | **Required** | PostgreSQL connection string for runtime `PrismaPg` ([src/db/client.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/db/client.ts)) and Prisma CLI ([prisma.config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prisma.config.ts)). Non-empty string. |
+| `JWT_SECRET` | **Required** | HS256 signing/verification key (`assertValidJwtSecret`). Must be `>= 32` UTF-8 bytes; startup fails otherwise. |
+| `PORT` | **Auto (Render)** | Listening port (`1..65535`, defaults to `3000` if unset). |
+| `BCRYPT_COST` | Optional | Bcrypt work factor (`4..15`, defaults to `12`). |
+| `JWT_EXPIRES_IN_SECONDS` | Optional | JWT lifetime in seconds (positive int, defaults to `3600`). |
+| `LOGIN_RATE_LIMIT_MAX` / `LOGIN_RATE_LIMIT_WINDOW_MINUTES` | Optional | Login limiter config (defaults `5` per `15` min). |
+| `REGISTRATION_RATE_LIMIT_MAX` / `REGISTRATION_RATE_LIMIT_WINDOW_MINUTES` | Optional | Registration limiter config (defaults `5` per `60` min). |
+| `TRUSTED_PROXIES` | Optional (Important behind Render proxy) | Comma-separated proxy IPs/subnets passed to Express `trust proxy` (default `[]` → `false`). |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seed CLI only | Used only when running `npm run seed:admin` ([src/scripts/seedAdmin.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/scripts/seedAdmin.ts)), never at server startup. |
+
+---
+
+### 5. `PORT` Binding
+- **Yes.** [src/config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/config.ts#L54-L57) parses `env.PORT` (defaulting to `3000` when unset/empty) and [src/server.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/server.ts#L11) calls `app.listen(config.port, ...)` without restricting the host to `127.0.0.1`, binding all interfaces as Render requires.
+
+---
+
+### 6. Prisma Client Generation in Build
+- **No — not currently included in `"build"`.**
+  - `"build"` in [package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json#L7) runs only `tsc -p tsconfig.build.json`.
+  - [prisma/schema.prisma](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prisma/schema.prisma#L3-L6) generates into `../src/generated/prisma`, which is gitignored in [.gitignore](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/.gitignore#L9).
+  - You must run `npx prisma generate` before `npm run build` (as shown in item 2), or add it to `"build"` if you want `npm run build` alone to generate it.
+
+---
+
+### 7. Production Migrations via `prisma migrate deploy`
+- **Yes, migrations can safely run with `npx prisma migrate deploy`**, with operational caveats on Render Free Tier:
+  - Both migrations (`20261212150000_create_users` and `20261213163000_create_events_and_bookings`) are additive DDL (`CREATE SCHEMA IF NOT EXISTS "public"`, `CREATE TYPE`, `CREATE TABLE`, `CREATE INDEX`, `ALTER TABLE ... ADD CONSTRAINT`) and `migrate deploy` does not require a shadow database.
+  - [prisma.config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prisma.config.ts#L8) reads `DATABASE_URL` directly (does **not** touch `TEST_DATABASE_URL` or `scripts/prisma.mjs`).
+  - **Caveat:** Because `prisma` is in `devDependencies`, `--include=dev` must be used during build if you run `npx prisma migrate deploy` inside Render's Start Command; otherwise run `npx prisma migrate deploy` from your local machine targeting Render's external PostgreSQL URL.
+
+---
+
+### 8. Deployment Blockers (Especially CORS, Frontend API Config & Render Free Tier)
+
+1. **No CORS middleware on the backend ([src/app.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/app.ts)):**
+   - The Express app has no CORS headers (`Access-Control-Allow-Origin`, `OPTIONS` preflight handling) and uses `helmet()` defaults (`Cross-Origin-Resource-Policy: same-origin`).
+   - If the frontend is hosted on a different origin (e.g., a separate Render Static Site or Vercel), browser requests with `Content-Type: application/json` or `Authorization: Bearer ...` will be blocked by CORS.
+2. **Frontend uses relative `/api/...` URLs with a dev-only Vite proxy ([frontend/src/lib/api.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/lib/api.ts), [frontend/vite.config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/vite.config.ts#L9-L14)):**
+   - Every `fetch(...)` call in [frontend/src/lib/api.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/lib/api.ts) uses relative `/api/...` paths and has no `VITE_API_BASE_URL` support.
+   - `frontend/vite.config.ts` proxies `/api` to `http://localhost:3000` only during `vite dev`.
+   - When deployed separately, either:
+     - Configure a **reverse-proxy rewrite rule** on the frontend host (`/api/*` → `https://<your-render-api>.onrender.com/api/*`, which keeps requests same-origin and avoids CORS), **or**
+     - Update the frontend to read `VITE_API_BASE_URL` **and** add `cors` middleware on the backend allowing that frontend origin.
+3. **No `200 OK` health-check route ([src/app.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/app.ts)):**
+   - `src/app.ts` only mounts `/api/auth`, `/api/events`, `/api/bookings`, and `notFoundHandler` (`404`). If Render's Health Check Path is set to `/` (default), Render receives `404` (Render requires a `2xx`–`3xx` response to mark the service live).
+4. **Reverse-proxy IP & rate limiting on Render ([src/app.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/app.ts#L33), [src/config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/config.ts#L96-L99)):**
+   - With `TRUSTED_PROXIES` unset (`trust proxy = false`), all users behind Render's proxy share the proxy socket IP in `req.ip`, meaning the 5-attempt login/registration rate limits would be shared globally across all users unless Render's proxy hop/IPs are trusted (and `src/config.ts` currently splits `TRUSTED_PROXIES` as strings into an array `[...config.trustedProxies]`).
+5. **Render Free Tier operational constraints:**
+   - Free web services have no SSH shell (so `npm run seed:admin` must be executed from your local machine against Render's external `DATABASE_URL`), spin down after 15 minutes of inactivity, and Render Free PostgreSQL databases expire after 30 days.
+
+Let me know if you want me to implement minimal deployment fixes (e.g., `GET /health`, `prisma generate` in build, optional `CORS_ORIGIN` support, and/or `VITE_API_BASE_URL`) before you deploy to Render.
+
+## User (step 438, 2026-12-13T11:28:45Z)
+
+<USER_REQUEST>
+Implement the minimal production deployment fixes in my existing Gatherly repository.
+
+Repository:
+`<USER_HOME>/Downloads/All resumes/Gatherly`
+
+Important constraints:
+- Do not redesign or refactor the application.
+- Do not change existing business logic or API contracts.
+- Do not weaken authentication, authorization, validation, or security.
+- Do not expose or modify secrets.
+- Preserve all existing tests and test database safety protections.
+- Do not connect to or modify the production Neon database yet.
+
+Required changes:
+
+1. HEALTH CHECK
+- Add GET /health.
+- Return HTTP 200 with a small JSON response.
+- It must not require authentication or database access.
+- Ensure it is registered before the not-found handler.
+
+2. PRISMA BUILD
+- Update the root build script or deployment configuration so Prisma Client generation happens before TypeScript compilation.
+- Ensure the Render build works with production environment settings and dev dependencies installed.
+- Keep existing test scripts unchanged.
+
+3. REVERSE PROXY
+- Inspect the existing TRUSTED_PROXIES implementation and configure a safe, explicit Render-compatible proxy trust setting.
+- Do not blindly trust arbitrary forwarded IP headers.
+- Preserve the current local development behavior.
+- Document the production setting.
+
+4. FRONTEND DEPLOYMENT
+- Do not introduce unnecessary CORS middleware.
+- Keep the frontend's existing relative /api requests.
+- Prepare a Vercel rewrite configuration that proxies /api requests to the Render backend.
+- Use a clearly documented placeholder for the eventual Render URL; do not invent a URL.
+
+5. TESTS AND DOCUMENTATION
+- Add tests for GET /health.
+- Update README deployment instructions.
+- Run all existing backend unit tests, integration tests, frontend tests, TypeScript checks, and production builds.
+- Report exact results and changed files.
+
+Do not deploy anything or run production migrations. Do not commit or push changes yet.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T16:58:45+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 468, 2026-12-13T11:30:05Z)
+
+Running the full verification suite across backend unit/integration tests, frontend RTL tests, TypeScript checks, and production builds (including `NODE_ENV=production npm run build`); I will report the exact results as soon as it finishes.
+
+## Assistant (step 475, 2026-12-13T11:30:22Z)
+
+Minimal production deployment fixes are implemented and verified locally. Changes have **not** been committed, pushed, or deployed.
+
+---
+
+### 1. Changed & Added Files
+- **Health Check:**
+  - [src/app.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/app.ts#L45-L48): Added `GET /health` before `notFoundHandler`, returning HTTP `200` `{ "status": "ok" }` with `Cache-Control: no-store`, requiring no authentication or database access.
+- **Prisma Client Build:**
+  - [scripts/build.mjs](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/scripts/build.mjs) & [package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json#L7): Updated `"build"` to `node scripts/build.mjs`, which runs `prisma generate` (falling back to a non-connecting placeholder URL if `DATABASE_URL` is unset during build, without touching `.env.test` or `prisma.config.ts`) before `tsc -p tsconfig.build.json`. All test scripts remain unchanged.
+- **Reverse Proxy Trust:**
+  - [src/config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/config.ts#L71-L129) & [src/app.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/app.ts#L33): Added `resolveExpressTrustProxy` so empty `TRUSTED_PROXIES` keeps `trust proxy = false` (preserving local dev), `'1'` (up to `'5'`) sets an explicit numeric hop count (`1` for Render's single reverse proxy), explicit IPs/CIDRs pass through as an array, and blanket wildcards (`true`, `all`, `*`, `0.0.0.0/0`, `::/0`) are rejected at startup.
+- **Frontend Vercel Rewrite (No CORS Middleware):**
+  - [frontend/vercel.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/vercel.json): Rewrites `/api/:path*` → `https://REPLACE_WITH_YOUR_RENDER_BACKEND_URL.onrender.com/api/:path*` and SPA routes `/(.*)` → `/index.html`, keeping relative `/api/...` calls same-origin.
+- **Tests & Documentation:**
+  - [tests/integration/health.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/integration/health.test.ts): 3 tests covering `GET /health` (without DB and with unreachable DB) and single-hop `TRUSTED_PROXIES=1` spoofed-header protection.
+  - [tests/unit/config.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/unit/config.test.ts): 6 new assertions for `resolveExpressTrustProxy` and rejection of blanket `TRUSTED_PROXIES` values.
+  - [.env.example](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/.env.example) & [README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/README.md): Documented Render Build (`npm ci --include=dev && npm run build`), Start (`npx prisma migrate deploy && npm start`), `GET /health`, `TRUSTED_PROXIES=1`, and Vercel `frontend/vercel.json` setup.
+
+---
+
+### 2. Verification Results
+- **`npm run test:unit`:** **8 files, 116/116 passed**
+- **`npm run test:integration` (`gatherly_test`):** **9 files, 46/46 passed**
+- **`npx tsc --noEmit` & `npx tsc -p tsconfig.unit-check.json --noEmit`:** **Passed (0 errors)**
+- **`NODE_ENV=production npm run build`:** **Passed** (`Generated Prisma Client (7.10.1)` + `tsc -p tsconfig.build.json`)
+- **`npm --prefix frontend test`:** **4 files, 9/9 passed**
+- **`npm --prefix frontend run typecheck` & `npm --prefix frontend run build`:** **Passed**
+
+---
+
+### 3. Git Working Tree Status
+- **Modified (unstaged):** `.env.example`, `README.md`, `package.json`, `src/app.ts`, `src/config.ts`, `tests/unit/config.test.ts`
+- **Untracked (new):** `frontend/vercel.json`, `scripts/build.mjs`, `tests/integration/health.test.ts`
+- **Preserved untracked:** `gatherly-submission.zip`, `inspect-gatherly.sh`, `tests/support/testApp.ts`
+
+Ready for your review before committing and pushing.
+
+## User (step 476, 2026-12-13T11:30:51Z)
+
+<USER_REQUEST>
+Perform a final deployment-readiness review of the changes you just implemented in Gatherly.
+
+Do not modify files unless you find a concrete issue.
+
+Verify:
+
+1. Run `git diff --check`.
+2. Inspect the complete diff, including all newly created files.
+3. Verify `scripts/build.mjs` correctly generates Prisma Client without requiring a real database connection during build.
+4. Verify `npx prisma migrate deploy` works with the production DATABASE_URL and that the Prisma CLI remains available at runtime.
+5. Verify the Render start command:
+   `npx prisma migrate deploy && npm start`
+6. Verify `frontend/vercel.json` is valid JSON and its rewrite rules correctly proxy /api requests while preserving SPA routing.
+7. Verify `TRUSTED_PROXIES=1` does not allow spoofed client IP headers under the tested Render proxy assumption.
+8. Confirm no secrets, local database credentials, or `.env` files are included in the changes.
+9. Confirm existing test database protections remain unchanged.
+
+Do not connect to Neon, run production migrations, deploy, or push anything.
+
+Return a concise report listing any blockers and whether the changes are ready to commit.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T17:00:51+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 485, 2026-12-13T11:31:26Z)
+
+Waiting for the local start-command verification process to complete its clean shutdown.
+
+## User (step 486, 2026-12-13T11:39:02Z)
+
+<USER_REQUEST>
+reply me fast
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T17:09:02+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 488, 2026-12-13T11:39:02Z)
+
+**Deployment-readiness review passed — changes are ready to commit.**
+
+### Checklist Results
+1. **`git diff --check`:** Passed with 0 issues.
+2. **Diff & new files inspected:** Only the intended deployment changes exist (`.env.example`, `README.md`, `package.json`, `src/app.ts`, `src/config.ts`, `tests/unit/config.test.ts`, `scripts/build.mjs`, `frontend/vercel.json`, `tests/integration/health.test.ts`).
+3. **Offline Prisma build (`scripts/build.mjs`):** `env -u DATABASE_URL -u TEST_DATABASE_URL NODE_ENV=production node scripts/build.mjs` generated Prisma Client (`7.10.1`) and compiled `dist/` with exit `0` and no database connection.
+4. **`npx prisma migrate deploy` & CLI availability:** Verified `node_modules/prisma` is installed when built with `npm ci --include=dev`, and `npx prisma migrate deploy` executes cleanly against `DATABASE_URL`.
+5. **Render Start Command (`npx prisma migrate deploy && npm start`):** Verified locally against `gatherly_test` (`PORT=3099`, `TRUSTED_PROXIES=1`) — applied/checked migrations (`No pending migrations to apply.`), started `dist/server.js`, and returned `200 {"status":"ok"}` on `GET /health` with no secrets logged.
+6. **`frontend/vercel.json`:** Valid JSON; `/api/:path*` is ordered before `/(.*)` → `/index.html`, so `/api/*` proxies to the Render backend while SPA routes fall back to `/index.html`.
+7. **`TRUSTED_PROXIES=1` spoofing protection:** Tested in [tests/integration/health.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/integration/health.test.ts#L31-L55) (`9.9.9.9, 198.51.100.4` then `8.8.8.8, 198.51.100.4` → `429`), and blanket values (`true`, `all`, `*`, `0.0.0.0/0`, `::/0`) are rejected at startup in [src/config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/config.ts#L114-L118).
+8. **Secrets check:** Zero credentials, `.env` files, or `.env.test` values in the diff or new files.
+9. **Test database protections:** `scripts/prisma.mjs`, `prisma.config.ts`, `tests/support/databaseGuard.ts`, `tests/support/assertTestDatabase.ts`, and `tests/support/database.ts` are untouched.
+
+### Blockers / Pre-Deploy Reminders
+- **Code blockers:** None.
+- **Configuration reminders at deploy time:**
+  - Set Render **Build Command** to `npm ci --include=dev && npm run build` so `prisma` and `typescript` install under `NODE_ENV=production`.
+  - Replace `REPLACE_WITH_YOUR_RENDER_BACKEND_URL.onrender.com` in [frontend/vercel.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/vercel.json) with your actual Render service URL before deploying the frontend to Vercel.
+
+## User (step 489, 2026-12-13T11:39:29Z)
+
+<USER_REQUEST>
+Commit and push the verified Gatherly deployment-readiness changes to GitHub.
+
+Repository:
+`<USER_HOME>/Downloads/All resumes/Gatherly`
+
+GitHub remote:
+`https://github.com/PranayAkuthota/Gatherly.git`
+
+Branch: master
+
+Stage ONLY these nine files:
+
+- .env.example
+- README.md
+- package.json
+- src/app.ts
+- src/config.ts
+- tests/unit/config.test.ts
+- scripts/build.mjs
+- frontend/vercel.json
+- tests/integration/health.test.ts
+
+Do NOT stage or modify:
+- gatherly-submission.zip
+- inspect-gatherly.sh
+- tests/support/testApp.ts
+- Any .env files or credentials
+- Any other unrelated files
+
+Then:
+
+1. Verify the staged diff.
+2. Run git diff --cached --check.
+3. Commit with message:
+   `chore: prepare Gatherly for free-tier deployment`
+4. Push master to origin.
+5. Verify local master and origin/master point to the same commit.
+6. Report the commit hash and final git status.
+
+Do not force-push. Do not deploy anything yet.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T17:09:29+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 498, 2026-12-13T11:39:59Z)
+
+Committed and pushed the deployment-readiness changes to GitHub.
+
+### Summary
+- **Commit:** `ab46c15d7061a0526e10c93ee956ece8314f276c` (`chore: prepare Gatherly for free-tier deployment`)
+  - Staged & committed only the 9 requested files: `.env.example`, `README.md`, `package.json`, `src/app.ts`, `src/config.ts`, `tests/unit/config.test.ts`, `scripts/build.mjs`, `frontend/vercel.json`, `tests/integration/health.test.ts`.
+  - `git diff --cached --check` passed cleanly before commit.
+- **Push:** `dec99e7..ab46c15 master -> master` to `https://github.com/PranayAkuthota/Gatherly.git`.
+- **Verification:**
+  - Local `master` (`HEAD`): `ab46c15d7061a0526e10c93ee956ece8314f276c`
+  - `origin/master`: `ab46c15d7061a0526e10c93ee956ece8314f276c`
+  - Remote `refs/heads/master`: `ab46c15d7061a0526e10c93ee956ece8314f276c`
+- **Final Git Status:** `On branch master` — `Your branch is up to date with 'origin/master'.` Preserved untracked files untouched: [gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip), [inspect-gatherly.sh](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/inspect-gatherly.sh), [tests/support/testApp.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/support/testApp.ts).
+
+## User (step 499, 2026-12-13T11:54:17Z)
+
+<USER_REQUEST>
+Update the Vercel rewrite configuration in my Gatherly repository.
+
+File: frontend/vercel.json
+
+Replace the placeholder backend hostname:
+
+REPLACE_WITH_YOUR_RENDER_BACKEND_URL.onrender.com
+
+with the actual deployed Render backend hostname:
+
+gatherly-uht6.onrender.com
+
+Keep the existing rewrite structure and SPA fallback unchanged.
+
+Validate the JSON, verify the /api rewrite targets:
+https://gatherly-uht6.onrender.com/api/:path*
+
+Do not modify any other files.
+
+Commit only frontend/vercel.json with message:
+chore: configure production frontend API proxy
+
+Push to master and verify the remote commit.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T17:24:17+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 506, 2026-12-13T11:54:42Z)
+
+Updated, validated, committed, and pushed [frontend/vercel.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/vercel.json).
+
+- **Updated Rewrite Rule:**
+  - `/api/:path*` → `https://gatherly-uht6.onrender.com/api/:path*`
+  - `/(.*)` → `/index.html` (unchanged SPA fallback)
+- **JSON & Diff Checks:** `JSON.parse` validation passed and `git diff --cached --check` passed (1 file changed: `frontend/vercel.json`).
+- **Commit:** `281d06aea2be5489c4cab4118e564f2bcdda633a` (`chore: configure production frontend API proxy`)
+- **Push & Verification:** `ab46c15..281d06a master -> master` to `https://github.com/PranayAkuthota/Gatherly.git`; local `HEAD`, `origin/master`, and `refs/heads/master` all match `281d06aea2be5489c4cab4118e564f2bcdda633a`.
+- **Git Status:** `On branch master` — up to date with `origin/master`; preserved untracked files untouched (`gatherly-submission.zip`, `inspect-gatherly.sh`, `tests/support/testApp.ts`).
+
+## User (step 507, 2026-12-13T12:03:02Z)
+
+<USER_REQUEST>
+Inspect the production admin workflow in my Gatherly repository.
+
+Repository:
+`<USER_HOME>/Downloads/All resumes/Gatherly`
+
+I have deployed:
+- Frontend on Vercel
+- Backend on Render: https://gatherly-uht6.onrender.com
+- Production PostgreSQL on Neon
+
+The customer registration and login work, but the events page is empty.
+
+Please inspect:
+1. How `npm run seed:admin` works and which environment variables it requires.
+2. Whether the frontend includes an admin dashboard or event creation interface.
+3. Whether an admin can create, edit, publish and delete events through the deployed frontend.
+4. Whether the event listing requires a particular event status or future date.
+5. The safest way to create one production admin account without exposing credentials.
+
+Do not run the seed script, connect to production, modify files, or expose credentials.
+
+Give me the exact next steps to create an admin and populate the production events.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T17:33:02+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 518, 2026-12-13T12:03:16Z)
+
+Your deployed `/events` page is empty simply because the fresh production Neon database has **no upcoming events yet** (and no admin account exists yet to create them via the UI).
+
+---
+
+### 1. How `npm run seed:admin` Works & Required Environment Variables
+- **Command ([package.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/package.json#L9)):** `node --env-file-if-exists=.env dist/scripts/seedAdmin.js` (requires `npm run build` first).
+- **Required environment variables ([src/scripts/seedAdmin.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/scripts/seedAdmin.ts), [src/modules/auth/seedAdmin.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/auth/seedAdmin.ts)):**
+  - `DATABASE_URL`: Production PostgreSQL (Neon) connection string.
+  - `ADMIN_NAME`: 1–100 characters after trimming.
+  - `ADMIN_EMAIL`: Valid email (trimmed and lowercased).
+  - `ADMIN_PASSWORD`: At least 8 characters, at most 72 UTF-8 bytes, not whitespace-only (hashed with `bcrypt` cost `12`).
+- **Behavior:**
+  - Creates the `ADMIN` account if no user with `ADMIN_EMAIL` exists (exit `0`).
+  - No-ops if that email is already `ADMIN` (exit `0`).
+  - Refuses with a non-zero exit if that email is already registered as a `CUSTOMER`.
+  - Prints only the outcome and normalized email (never the password or hash).
+
+---
+
+### 2. Frontend Admin Dashboard & Event Management
+- **Yes — a complete Admin UI is already built and deployed in the frontend:**
+  - When logged in as an `ADMIN`, the navbar ([Layout.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/components/Layout.tsx#L49-L54)) renders an **Admin** link (`/admin`), guarded by `RequireAdmin` ([RouteGuards.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/components/RouteGuards.tsx)) on the client and `authenticate` + `requireAdmin` (re-reading the user's role from PostgreSQL on every request) on the backend.
+  - Through [AdminPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/AdminPage.tsx), an admin can:
+    - **Create** events (`POST /api/events`)
+    - **Edit** event details (`PATCH /api/events/:id`)
+    - **Add seats** (`POST /api/events/:id/seats`)
+    - **Delete** eligible events that have zero bookings (`DELETE /api/events/:id`)
+- **Publish status:** There is **no separate draft/published status** — created events are immediately live.
+
+---
+
+### 3. Event Listing Requirements (`GET /api/events`)
+- Verified in [src/modules/events/routes.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/events/routes.ts#L59):
+  - **No status column** exists on `events`.
+  - **Future start time required:** Only events matching `"starts_at" > statement_timestamp()` (database UTC clock) are returned (including sold-out events with `seatsAvailable === 0`).
+
+---
+
+### 4. Exact Next Steps (Safest Way Without Exposing Credentials)
+
+1. **Ensure `dist/` is built locally** (in `<USER_HOME>/Downloads/All resumes/Gatherly`):
+   ```sh
+   npm run build
+   ```
+
+2. **Seed one production admin in-memory without writing `.env` files or saving secrets to shell history:**
+   Run this in your local terminal (it prompts silently for `DATABASE_URL` and `ADMIN_PASSWORD`, runs `seedAdmin`, and unsets all variables immediately):
+   ```sh
+   (
+     read -r -s -p "Neon DATABASE_URL: " DATABASE_URL; echo
+     read -r -p "Admin Name: " ADMIN_NAME
+     read -r -p "Admin Email (must not already exist as CUSTOMER): " ADMIN_EMAIL
+     read -r -s -p "Admin Password (8-72 chars): " ADMIN_PASSWORD; echo
+     export DATABASE_URL ADMIN_NAME ADMIN_EMAIL ADMIN_PASSWORD
+     npm run seed:admin
+   )
+   ```
+   *(Running inside parentheses `(...)` executes in a subshell so none of the exported variables persist in your shell afterward, and `.env` / `.env.test` remain untouched.)*
+
+3. **Create production events via the deployed frontend:**
+   - Open your deployed Vercel URL and sign in with the admin email and password you just seeded.
+   - Click **Admin** in the top navigation bar (or visit `/admin`).
+   - Click **Create event** and add events with future start dates/times (`startsAt` in the future).
+   - Navigate to **Events** (`/events`) — the newly created events will appear immediately for all logged-in users.
+
+## User (step 519, 2026-12-13T12:22:18Z)
+
+<USER_REQUEST>
+Investigate and fix the ticket quantity input bug in Gatherly.
+
+**Observed issue:**
+On the event booking details page, when I manually enter a quantity such as 43, the input unexpectedly changes to 80. The event currently has 80 available seats.
+
+**Expected behaviour:**
+- Entering 43 should keep the quantity at 43.
+- The quantity should never exceed the currently available seats.
+- The + button should increment by exactly 1.
+- The - button should decrement by exactly 1.
+- The minimum quantity should be 1.
+- The total price must update correctly whenever the quantity changes.
+- Booking should reserve exactly the selected quantity.
+- Invalid, empty, or out-of-range input must be handled safely without unexpectedly replacing a valid quantity with the maximum available seats.
+
+Please:
+1. Inspect the event detail page's quantity input, React state, onChange handler, and min/max constraints.
+2. Identify the actual root cause instead of applying a cosmetic workaround.
+3. Fix the issue while preserving existing booking and inventory protections.
+4. Add regression tests for manually entering 1, 3, 43, and the maximum available quantity.
+5. Run all backend and frontend tests, type checks, and production builds.
+6. Report the changed files and exact test results.
+
+Do not modify production database records or perform real bookings during testing.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T17:52:18+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 541, 2026-12-13T12:23:46Z)
+
+Running all frontend and backend test suites, TypeScript checks, and production builds; I will report the exact results as soon as the run finishes.
+
+## Assistant (step 545, 2026-12-13T12:23:59Z)
+
+The ticket quantity input bug is fixed and verified.
+
+---
+
+### 1. Root Cause
+In [EventDetailPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/EventDetailPage.tsx), the controlled `<input type="number" value={quantity}>` previously stored `quantity` as a clamped `number` and immediately reset `NaN` (empty input) back to `1` while clamping any value `> seatsAvailable` to `seatsAvailable` inside `onChange`:
+1. Clearing `"1"` (e.g., pressing Backspace) produced `""` → `parseInt("", 10)` was `NaN` → `setQuantity(1)` snapped `"1"` back into the input.
+2. Typing `"4"` and `"3"` after that produced `"143"` (or `"413"`), which `Math.min(event.seatsAvailable, 143)` silently clamped to `80`.
+
+---
+
+### 2. Fix Implemented
+- **[frontend/src/lib/format.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/lib/format.ts#L78-L115):** Added `parseQuantityInput(raw, seatsAvailable)` to validate raw input strictly (empty, non-integer / `< 1`, or `> seatsAvailable`) without clamping or overwriting user text.
+- **[frontend/src/pages/EventDetailPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/EventDetailPage.tsx#L16-L69):**
+  - Switched state to `quantityInput: string` (`'1'` initial) and switched the input to `type="text" inputMode="numeric" pattern="[0-9]*"` so clearing/editing never snaps back to `1` or alters values on mouse-wheel scroll.
+  - Derived `validQuantity` via `parseQuantityInput`:
+    - Valid integers in `[1, seatsAvailable]` (such as `1`, `3`, `43`, `80`) stay exact, update the live `BigInt` total immediately, step by `±1` via `-`/`+`, and submit the exact selected quantity.
+    - Empty, non-numeric, `0`, or `> seatsAvailable` values keep the user's text visible with an inline accessible error (`#ticket-quantity-error`), show `—` for total, and block `createBooking` submission with an alert instead of clamping to `seatsAvailable`.
+- **Regression Tests:**
+  - [frontend/src/test/eventsBooking.test.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/test/eventsBooking.test.tsx#L183-L296): Tests manually entering `1`, `3`, `43`, `80`, `+`/`-` stepping, `81` (inline max-seats error without clamping to `80`), `0` (blocked submission), and confirming a booking of `43`.
+  - [frontend/src/test/format.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/test/format.test.ts#L30-L39): Tests `parseQuantityInput` across valid, empty, invalid, and out-of-range inputs.
+
+---
+
+### 3. Verification Results
+- **Frontend tests (`npm --prefix frontend test`):** **4 files, 11/11 passed**
+  - `format.test.ts`: 3 passed
+  - `auth.test.tsx`: 3 passed
+  - `admin.test.tsx`: 2 passed
+  - `eventsBooking.test.tsx`: 3 passed
+- **Frontend typecheck (`npm --prefix frontend run typecheck`):** **Passed**
+- **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`dist/assets/index-41BAcpZ7.js`)
+- **Backend unit tests (`npm run test:unit`):** **8 files, 116/116 passed**
+- **Backend integration tests (`npm run test:integration`):** **9 files, 46/46 passed**
+- **Backend typechecks (`tsc --noEmit` & `tsc -p tsconfig.unit-check.json --noEmit`) & build (`npm run build`):** **Passed**
+- **Git status:** Only the 4 intended files (`frontend/src/lib/format.ts`, `frontend/src/pages/EventDetailPage.tsx`, `frontend/src/test/eventsBooking.test.tsx`, `frontend/src/test/format.test.ts`) are modified and unstaged, ready to commit/push when you approve.
+
+## User (step 546, 2026-12-13T12:25:34Z)
+
+<USER_REQUEST>
+The quantity fix and all verification checks look good. Please:
+
+1. Review the final diff and run `git diff --check`.
+2. Commit only the four intended modified files with message: `fix: preserve manually entered ticket quantities`.
+3. Push the commit to `origin/master`.
+4. Verify local HEAD and origin/master match.
+5. Do not modify unrelated files or overwrite the existing submission ZIP yet.
+
+Report the commit hash and final Git status.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T17:55:34+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 550, 2026-12-13T12:25:48Z)
+
+Committed and pushed the ticket quantity fix to `origin/master`.
+
+- **Diff Check:** `git diff --check` and `git diff --cached --check` passed (4 files changed: `frontend/src/lib/format.ts`, `frontend/src/pages/EventDetailPage.tsx`, `frontend/src/test/eventsBooking.test.tsx`, `frontend/src/test/format.test.ts`).
+- **Commit:** `235c091a23031ac07e46813c9e459e6a91305be8` (`fix: preserve manually entered ticket quantities`)
+- **Push & Verification:** `281d06a..235c091 master -> master` to `https://github.com/PranayAkuthota/Gatherly.git`; local `HEAD`, `origin/master`, and remote `refs/heads/master` all match `235c091a23031ac07e46813c9e459e6a91305be8`.
+- **Final Git Status:** `On branch master` — `Your branch is up to date with 'origin/master'.` Preserved untracked files untouched: [gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip), [inspect-gatherly.sh](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/inspect-gatherly.sh), [tests/support/testApp.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/support/testApp.ts).
+
+## User (step 551, 2026-12-13T12:32:54Z)
+
+<USER_REQUEST>
+Perform a strict final compliance audit of Gatherly against the original Incubyte assessment PDF.
+
+Do not modify any files yet. This is an audit only.
+
+Repository: <USER_HOME>/Downloads/All resumes/Gatherly
+
+Review the complete assessment requirements and inspect the actual source code, README, prompts directory, Git history, tests, and frontend.
+
+Specifically:
+
+1. Frontend/UI/UX:
+- Verify responsive behaviour at mobile, tablet and desktop widths.
+- Verify registration and login.
+- Verify event browsing, search and every filter.
+- Verify event details and ticket quantity input.
+- Verify booking confirmation and total calculation.
+- Verify sold-out and already-started events cannot be booked.
+- Verify My Bookings and cancellation visibility.
+- Verify admin-only event management.
+- Identify accessibility, loading, empty-state and error-handling gaps.
+
+2. Backend:
+- Map every required API endpoint to its actual implementation.
+- Check all business rules, validation, authorization, concurrency and cancellation rules.
+- Identify any missing or incorrectly implemented requirement.
+
+3. TDD and Git:
+- Inspect commit history for meaningful Red-Green-Refactor evidence.
+- Check whether every AI-assisted commit has the required Co-authored-by trailer.
+- Do not rewrite Git history or invent co-authors.
+
+4. Documentation and AI policy:
+- Verify README setup instructions, architecture, database schema, API documentation, screenshots and test report.
+- Verify the mandatory My AI Usage section.
+- Inspect every file in prompts/.
+- Compare available AI conversation exports with the known tools and sessions used.
+- Explicitly identify missing or incomplete AI histories. Never fabricate or summarise missing conversations as original exports.
+
+5. Deliverables:
+- Verify the repository is public.
+- Check whether the submission ZIP is up to date.
+- Check the deployed frontend/backend links and environment configuration without exposing secrets.
+
+Produce a requirement-by-requirement report with:
+PASS / PARTIAL / FAIL / NOT VERIFIED,
+file paths and evidence,
+severity of each gap,
+and exact recommended remediation.
+
+Do not modify code, commit, push, or deploy anything during this audit.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T18:02:54+05:30.
+</ADDITIONAL_METADATA>
+
+## Assistant (step 563, 2026-12-13T12:33:17Z)
+
+### Scope Note
+No `.pdf` file exists inside `<USER_HOME>/Downloads/All resumes/Gatherly`. Requirements below are audited against the actual codebase, [docs/architecture/decision-register.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/docs/architecture/decision-register.md), [docs/specs/slice-1-authentication.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/docs/specs/slice-1-authentication.md), and your explicit checklist. Any requirement unique to the external PDF is **NOT VERIFIED**. No files were modified.
+
+---
+
+### 1. Frontend / UI / UX Audit
+
+| Requirement | Status | Evidence & File Paths | Gap / Severity |
+|---|---|---|---|
+| Responsive layout (mobile, tablet, desktop) | **PARTIAL** | [Layout.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/components/Layout.tsx) (mobile hamburger menu + `md:flex`), [EventsPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/EventsPage.tsx) (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`/`6`), [AdminPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/AdminPage.tsx) (`overflow-x-auto` table). | **MEDIUM:** CSS classes exist, but visual rendering across viewports was **NOT VERIFIED** in a real browser (`chrome_devtools` unavailable; no Playwright suite). |
+| Registration & login | **PASS** | [RegisterPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/RegisterPage.tsx), [LoginPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/LoginPage.tsx), [AuthContext.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/auth/AuthContext.tsx), [auth.test.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/test/auth.test.tsx) (3/3 passing). In-memory JWT only (`D-12`). | None. |
+| Event browsing, search & filters | **PASS** | [EventsPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/EventsPage.tsx), [api.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/lib/api.ts), [eventsBooking.test.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/test/eventsBooking.test.tsx). Supports `q`, `category`, `startsFrom`, `startsTo`, `minPricePaise`, `maxPricePaise`, clear filters. | None. |
+| Event details & ticket quantity input | **PASS** | [EventDetailPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/EventDetailPage.tsx), [format.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/lib/format.ts) (`parseQuantityInput`), [eventsBooking.test.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/test/eventsBooking.test.tsx) (tests `1`, `3`, `43`, `80`, `81`, `0`, `+`/`-`). | None. |
+| Booking confirmation & total calculation | **PASS** | [EventDetailPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/EventDetailPage.tsx), `multiplyPaiseToFormatted` in [format.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/lib/format.ts) (`BigInt` arithmetic, zero float drift). | None. |
+| Sold-out & already-started events blocked | **PASS** | [EventDetailPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/EventDetailPage.tsx#L95-L97) disables booking and hides submit form when `isPast` or `isSoldOut`; tested in [eventsBooking.test.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/test/eventsBooking.test.tsx). | None. |
+| My Bookings & cancellation visibility | **PASS** | [MyBookingsPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/MyBookingsPage.tsx) hides cancel button for `CANCELLED` or past bookings (`canCancel = isConfirmed && !isPast`), uses `ConfirmDialog` for cancellation. | None. |
+| Admin-only event management | **PARTIAL** | [Layout.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/components/Layout.tsx), [RouteGuards.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/components/RouteGuards.tsx), [AdminPage.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/pages/AdminPage.tsx) (create, edit, add seats, delete), [admin.test.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/test/admin.test.tsx). | **LOW/MEDIUM:** `AdminPage` loads `GET /api/events` (upcoming only), so non-time edits on already-started events (`D-43`) are supported by the backend API but not listed in the Admin table once `startsAt` has passed. |
+| Accessibility, loading, empty & error states | **PARTIAL** | Loading skeletons (`aria-busy`), dashed empty states, [Alert.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/components/Alert.tsx) (`role="alert"` / `role="status"`), labelled inputs, [ConfirmDialog.tsx](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/src/components/ConfirmDialog.tsx) (`role="dialog"`, `aria-modal`). | **LOW:** `ConfirmDialog` does not bind the `Escape` key or trap/restore keyboard focus on open/close. |
+
+---
+
+### 2. Backend Audit
+
+| Endpoint / Rule | Status | Evidence & File Paths | Gap / Severity |
+|---|---|---|---|
+| `POST /api/auth/register` & `POST /api/auth/login` | **PASS** | [src/modules/auth/routes.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/auth/routes.ts), [validation.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/auth/validation.ts), [jwt.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/auth/jwt.ts). Bcrypt cost 12 prod, `jose` HS256, independent rate limiters, unknown-field rejection. | None. |
+| Auth & DB-fresh admin role middleware | **PASS** | [src/middleware/auth.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/middleware/auth.ts), [middleware.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/integration/auth/middleware.test.ts). Re-reads `user.role` from PostgreSQL on every request (`D-11`). | None. |
+| `GET /api/events`, `GET /api/events/:id` | **PASS** | [src/modules/events/routes.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/events/routes.ts), [events.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/integration/events/events.test.ts). Upcoming (`starts_at > statement_timestamp()`), sold-out visible, `%`/`_`/`\` escaped in `ILIKE`, exact category, inclusive date/price ranges. | None. |
+| `POST /api/events`, `PATCH /api/events/:id`, `POST /api/events/:id/seats`, `DELETE /api/events/:id` | **PASS** | [src/modules/events/routes.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/events/routes.ts), [migration.sql](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prisma/migrations/20261213163000_create_events_and_bookings/migration.sql). Case-insensitive `code_key`, `BIGINT` paise (`0..100000000`) serialized as decimal string, `D-43` start lock, `D-44` delete block on any booking, `D-45` seat field rejection. | None. |
+| `POST /api/bookings`, `GET /api/bookings/me`, `GET /api/bookings/:id`, `POST /api/bookings/:id/cancel` | **PASS** | [src/modules/bookings/routes.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/bookings/routes.ts), [bookings.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/integration/bookings/bookings.test.ts). Single conditional `UPDATE ... RETURNING` (`D-37`), concurrency oversell protection (`D-36`), immutable snapshots, atomic `CONFIRMED -> CANCELLED` seat restoration (`D-38`), non-owner `404`. | None. |
+| `GET /health`, proxy trust & admin seed | **PASS** | [src/app.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/app.ts), [src/config.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/config.ts), [seedAdmin.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/src/modules/auth/seedAdmin.ts), [health.test.ts](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/tests/integration/health.test.ts). | None. |
+
+---
+
+### 3. TDD and Git Audit
+
+| Requirement | Status | Evidence | Gap / Severity |
+|---|---|---|---|
+| `Co-authored-by` trailers on AI-assisted commits | **PASS** | All 14/14 commits (`5d68009`–`235c091`) include `Co-authored-by: Claude` or `Co-authored-by: Antigravity`. | None. |
+| Meaningful TDD Red-Green-Refactor commit history | **PARTIAL** | Explicit `RED` → `GREEN` commit pair exists for `T-UNIT-01` (`67286f9` → `872e0a9`) with `docs/evidence/t-unit-01-red-*`. Later slices (`T-DB-01`, `P1`, `P2`, `P3`, deployment fixes, quantity fix) ran `RED` before implementing within turns, but were committed as combined `GREEN` commits (`0394040`–`235c091`). | **LOW:** Git history shows combined feature commits after `T-UNIT-01` rather than separate `RED` then `GREEN` commits (note: do not rewrite history). |
+
+---
+
+### 4. Documentation and AI Policy Audit
+
+| Requirement | Status | Evidence & File Paths | Gap / Severity |
+|---|---|---|---|
+| `README.md` setup, architecture, schema, API, test report | **PARTIAL** | [README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/README.md) documents all sections accurately overall. | **MEDIUM:** Test table at [README.md:330](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/README.md#L330) still reports `9/9` frontend tests instead of `11/11`; line 315 still instructs replacing the placeholder in `frontend/vercel.json` (already updated in `281d06a`); live Render/Vercel URLs and UI screenshots are absent (`Known Limitations` discloses no screenshots). |
+| Mandatory `My AI Usage` section | **PASS** | [README.md:349-356](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/README.md#L349-L356) covers Claude Code & Antigravity usage, TDD debugging, review, and transparency. | None. |
+| `prompts/` complete unedited history | **FAIL / PARTIAL** | [prompts/README.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/README.md), [prompts/session-antigravity-2026-12-13.md](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/prompts/session-antigravity-2026-12-13.md). | **HIGH:** Two gaps: (1) Pre-handover Claude Code session exports (`5d68009`–`def3721`) are missing (honestly disclosed, cannot be fabricated). (2) `session-antigravity-2026-12-13.md` was exported at `dec99e7` (`P4`) and does not include the later turns of this session (smoke test, Render deployment fixes, `vercel.json`, quantity fix, and this audit). |
+
+---
+
+### 5. Deliverables Audit
+
+| Deliverable | Status | Evidence | Gap / Severity |
+|---|---|---|---|
+| Public GitHub repository | **PASS** | `curl -s -o /dev/null -w "%{http_code}" https://github.com/PranayAkuthota/Gatherly` → `HTTP 200` (public); `master` at `235c091`. | None. |
+| Deployed Render backend | **PASS** | `GET https://gatherly-uht6.onrender.com/health` → `HTTP 200 {"status":"ok"}`; [frontend/vercel.json](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/frontend/vercel.json) targets `https://gatherly-uht6.onrender.com/api/:path*`. | None. |
+| Deployed Vercel frontend & live browser E2E | **NOT VERIFIED** | Vercel URL is not recorded in the repo and no live browser check ran against Vercel. | **MEDIUM:** Verify live Vercel deployment manually (register, login, browse, book `43`, cancel, admin). |
+| Submission ZIP (`gatherly-submission.zip`) up to date | **FAIL** | [gatherly-submission.zip](file://<USER_HOME>/Downloads/All%20resumes/Gatherly/gatherly-submission.zip) was built at `16:45` (`dec99e7`) and is **3 commits behind `HEAD`** (missing `ab46c15` deployment fixes + `/health`, `281d06a` `frontend/vercel.json`, `235c091` ticket quantity fix). | **HIGH:** Submitting the existing ZIP would submit outdated code lacking `/health`, `scripts/build.mjs`, `vercel.json`, and the quantity fix. |
+| Secrets / `.env` hygiene | **PASS** | `.env.test` gitignored and absent from Git history and ZIP; only `.env.example` placeholder tracked. | None. |
+
+---
+
+### Recommended Remediation (Priority Order)
+1. **HIGH — Re-export `prompts/session-antigravity-2026-12-13.md`:** Append/regenerate the redacted Antigravity session transcript so it includes all turns through the quantity fix and final audit (while keeping `prompts/README.md`'s explicit disclosure of the missing pre-handover Claude Code sessions).
+2. **HIGH — Rebuild `gatherly-submission.zip`:** After updating `README.md` and `prompts/`, regenerate `gatherly-submission.zip` from `HEAD` (excluding `.env.test`, `node_modules/`, `dist/`, `src/generated/`, `*.tsbuildinfo`, `inspect-gatherly.sh`, and `tests/support/testApp.ts`) and verify `unzip -t`.
+3. **MEDIUM — Update `README.md`:** Update frontend test count (`9/9` → `11/11`), note the live Render backend URL (`https://gatherly-uht6.onrender.com`) and deployed Vercel frontend URL (once provided), update the `frontend/vercel.json` note, and optionally add UI screenshots captured from the live Vercel app if the PDF requires screenshots.
+4. **MEDIUM — Manual / Live Browser Check on Vercel:** Verify the deployed Vercel site in a browser across mobile, tablet, and desktop widths (customer register, login, filter, quantity `43` booking, cancel, and admin CRUD).
+5. **LOW (Optional before submission):** Add `Escape`-key close handling to `ConfirmDialog.tsx` if time permits.
+
+Ready for your approval to execute remediations **1–3** (updating `README.md`, re-exporting `prompts/`, committing & pushing, and rebuilding `gatherly-submission.zip`).
+
+## User (step 564, 2026-12-13T12:58:11Z)
+
+<USER_REQUEST>
+Proceed with the submission-readiness fixes identified in your audit.
+
+**1. Update README.md**
+- Change the frontend test count from 9/9 to 11/11.
+- Correct the outdated instructions about replacing the placeholder in `frontend/vercel.json`.
+- Add the verified Render backend URL: https://gatherly-uht6.onrender.com
+- Add the Vercel frontend URL only if you can verify it.
+- Do not claim that live browser testing or screenshots have been completed unless actually verified.
+
+**2. Update the Antigravity conversation export**
+- Check whether the original Antigravity session supports a complete transcript export.
+- If available, export the original conversation, including the later deployment fixes, quantity fix, and audit.
+- Do not fabricate, reconstruct, summarize, or present generated text as an original transcript.
+- Keep the disclosure about missing earlier Claude Code sessions in `prompts/README.md`.
+
+**3. Rebuild the submission ZIP**
+- Only after the documentation and transcript work is complete, rebuild `gatherly-submission.zip` from the latest Git HEAD.
+- Exclude `.env.test`, `node_modules/`, `dist/`, `src/generated/`, `*.tsbuildinfo`, `inspect-gatherly.sh`, and `tests/support/testApp.ts`.
+- Run `unzip -t` and verify that the ZIP contains the latest commits and required submission files.
+
+**Important:** Do not modify application functionality, rewrite Git history, fabricate missing evidence, or introduce paid services. Show me a summary of every change and verification result before finishing.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-13T18:28:11+05:30.
+</ADDITIONAL_METADATA>

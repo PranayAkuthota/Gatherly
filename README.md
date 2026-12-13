@@ -288,6 +288,7 @@ npm --prefix frontend run build
 
 ### Backend on Render (Free Web Service + Managed/Neon PostgreSQL)
 
+- **Verified Backend Service URL:** `https://gatherly-uht6.onrender.com` (`GET /health` verified returning `200 {"status":"ok"}`)
 - **Root Directory:** `.` (repository root)
 - **Build Command:**
   ```sh
@@ -312,7 +313,7 @@ npm --prefix frontend run build
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
 - **API Proxy Rewrite (`frontend/vercel.json`):**
-  Before deploying the frontend, replace `https://REPLACE_WITH_YOUR_RENDER_BACKEND_URL.onrender.com` in [`frontend/vercel.json`](frontend/vercel.json) with your actual Render backend service URL. Vercel rewrites `/api/:path*` to the Render backend and falls back SPA routes to `/index.html`, keeping browser API requests same-origin so no backend CORS configuration is required.
+  [`frontend/vercel.json`](frontend/vercel.json) is configured to rewrite `/api/:path*` to `https://gatherly-uht6.onrender.com/api/:path*` and fall back SPA routes `/(.*)` to `/index.html`, keeping browser API requests same-origin so no backend CORS configuration is required. (The deployed Vercel frontend URL is external to this repository and was not live-tested in a browser in this pass.)
 
 ---
 
@@ -327,7 +328,7 @@ All checks below were executed on the final repository state:
 | Backend Typecheck | `npx tsc --noEmit` | **Passed (0 errors)** |
 | Backend Production Build | `npm run build` | **Passed** |
 | Prisma Migration Status (`gatherly_test`) | `npm run db:test -- migrate status` | **2/2 migrations applied, schema up to date** |
-| Frontend Test Suite (RTL + Vitest) | `npm --prefix frontend test` | **4 test files, 9/9 passed** |
+| Frontend Test Suite (RTL + Vitest) | `npm --prefix frontend test` | **4 test files, 11/11 passed** |
 | Frontend Typecheck | `npm --prefix frontend run typecheck` | **Passed (0 errors)** |
 | Frontend Production Build | `npm --prefix frontend run build` | **Passed (`vite build` succeeded)** |
 
@@ -342,7 +343,7 @@ All checks below were executed on the final repository state:
 - **Pagination deferred (`D-48`, `O-03`):** `GET /api/events` and `GET /api/bookings/me` currently return full ordered result sets without pagination.
 - **CORS / Proxy (`O-02`):** Vite proxies `/api` in development; production deployment assumes same-origin reverse proxying or an explicit CORS policy once origins are fixed.
 - **E2E Browser Tests & Screenshots:** Playwright E2E browser tests (`D-01`) and live UI screenshots were not added/captured in this pass; frontend behavior is verified via React Testing Library (`jsdom`) and mocked `fetch` matching backend contracts, while backend routes are verified end-to-end against PostgreSQL via Supertest.
-- **Pre-handover AI transcripts:** See [`prompts/README.md`](prompts/README.md) — this session's full redacted transcript (`P0`–`P4`) is included in [`prompts/`](prompts/), while earlier pre-handover Claude Code session exports (`5d68009`–`def3721`) were created in a prior environment and are not present in this repository.
+- **Pre-handover AI transcripts:** See [`prompts/README.md`](prompts/README.md) — this session's full redacted transcript (through the audit and submission-readiness updates) is included in [`prompts/`](prompts/), while earlier pre-handover Claude Code session exports (`5d68009`–`def3721`) were created in a prior environment and are not present in this repository.
 
 ---
 

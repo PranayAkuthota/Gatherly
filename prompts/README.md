@@ -9,7 +9,7 @@ Per decision **D-03** in `docs/architecture/decision-register.md`, this folder s
   - Slice 1 Authentication backend completion (`P1`)
   - Slice 2 Events & Bookings backend implementation (`P2`)
   - React + Vite + Tailwind frontend SPA (`P3`)
-  - Documentation & submission preparation (`P4`)
+  - Documentation & submission preparation (`P4`), local smoke test, Render/Vercel deployment fixes, ticket quantity fix, compliance audit, and submission-readiness updates
 
 ## Missing Exports (Explicit Disclosure)
 
