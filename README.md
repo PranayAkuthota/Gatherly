@@ -2,6 +2,9 @@
 
 Gatherly is a full-stack TypeScript web application for browsing upcoming events, reserving tickets with database-level concurrency safety, managing personal bookings, and administering events.
 
+- **Live Frontend (Vercel):** https://gatherly-frontend-dusky.vercel.app/
+- **Live Backend API (Render):** https://gatherly-uht6.onrender.com (`GET /health`)
+
 ---
 
 ## Table of Contents
@@ -309,11 +312,12 @@ npm --prefix frontend run build
 
 ### Frontend on Vercel (Same-Origin `/api` Rewrite, No CORS Needed)
 
+- **Verified Frontend URL:** `https://gatherly-frontend-dusky.vercel.app/` (`GET /` verified `200` serving the built SPA, and `GET /api/events` verified `401 UNAUTHENTICATED` proxied from Render)
 - **Vercel Root Directory:** `frontend`
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
 - **API Proxy Rewrite (`frontend/vercel.json`):**
-  [`frontend/vercel.json`](frontend/vercel.json) is configured to rewrite `/api/:path*` to `https://gatherly-uht6.onrender.com/api/:path*` and fall back SPA routes `/(.*)` to `/index.html`, keeping browser API requests same-origin so no backend CORS configuration is required. (The deployed Vercel frontend URL is external to this repository and was not live-tested in a browser in this pass.)
+  [`frontend/vercel.json`](frontend/vercel.json) is configured to rewrite `/api/:path*` to `https://gatherly-uht6.onrender.com/api/:path*` and fall back SPA routes `/(.*)` to `/index.html`, keeping browser API requests same-origin so no backend CORS configuration is required.
 
 ---
 
