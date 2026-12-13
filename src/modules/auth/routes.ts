@@ -10,6 +10,7 @@ import {
   validationError,
 } from '../../lib/errors.js';
 import { createRateLimiter } from '../../middleware/rateLimit.js';
+import { requireJsonContentType } from '../../middleware/requireJson.js';
 import { signAuthToken } from './jwt.js';
 import { validateLoginBody, validateRegisterBody } from './validation.js';
 
@@ -22,7 +23,7 @@ export function createAuthRouter(config: AppConfig, db: PrismaClient | undefined
   const registrationLimiter = createRateLimiter(config.rateLimit.registration);
   const loginLimiter = createRateLimiter(config.rateLimit.login);
 
-  router.post('/register', registrationLimiter, async (req, res) => {
+  router.post('/register', requireJsonContentType, registrationLimiter, async (req, res) => {
     const validated = validateRegisterBody(req.body);
     if (!validated.ok) {
       throw validationError(validated.errors);
@@ -69,7 +70,7 @@ export function createAuthRouter(config: AppConfig, db: PrismaClient | undefined
     }
   });
 
-  router.post('/login', loginLimiter, async (req, res) => {
+  router.post('/login', requireJsonContentType, loginLimiter, async (req, res) => {
     const validated = validateLoginBody(req.body);
     if (!validated.ok) {
       throw validationError(validated.errors);
@@ -99,3 +100,4 @@ export function createAuthRouter(config: AppConfig, db: PrismaClient | undefined
 
   return router;
 }
+

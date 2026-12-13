@@ -55,6 +55,34 @@ export const serviceUnavailableError = () =>
 export const internalError = () =>
   new AppError(500, 'INTERNAL_ERROR', 'An unexpected error occurred.');
 
+export const eventNotFoundError = () =>
+  new AppError(404, 'EVENT_NOT_FOUND', 'Event not found.');
+
+export const eventCodeTakenError = () =>
+  new AppError(409, 'EVENT_CODE_TAKEN', 'An event with this code already exists.');
+
+export const eventHasBookingsError = () =>
+  new AppError(409, 'EVENT_HAS_BOOKINGS', 'Event cannot be deleted because bookings exist.');
+
+export const eventHasConfirmedBookingsError = () =>
+  new AppError(
+    409,
+    'EVENT_HAS_CONFIRMED_BOOKINGS',
+    'Event start time cannot be changed when confirmed bookings exist.',
+  );
+
+export const eventAlreadyStartedError = () =>
+  new AppError(409, 'EVENT_ALREADY_STARTED', 'This operation is not allowed after the event has started.');
+
+export const insufficientSeatsError = () =>
+  new AppError(409, 'INSUFFICIENT_SEATS', 'Not enough seats are available for this event.');
+
+export const bookingNotFoundError = () =>
+  new AppError(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+
+export const bookingAlreadyCancelledError = () =>
+  new AppError(409, 'BOOKING_ALREADY_CANCELLED', 'Booking has already been cancelled.');
+
 export function formatErrorResponse(err: AppError): ErrorEnvelope {
   return {
     error: {
@@ -129,13 +157,37 @@ export function isDatabaseConnectivityError(err: unknown): boolean {
  */
 export function isUniqueConstraintViolation(err: unknown, targetField?: string): boolean {
   if (typeof err !== 'object' || err === null) return false;
-  if (readStringProperty(err, 'code') !== 'P2002') return false;
+  const code = readStringProperty(err, 'code');
+  const meta = (err as { meta?: unknown }).meta;
+  const metaSerialized = typeof meta === 'object' && meta !== null ? JSON.stringify(meta) : '';
+  const message = readStringProperty(err, 'message') ?? '';
+
+  const isUnique =
+    code === 'P2002' ||
+    code === '23505' ||
+    (code === 'P2010' &&
+      (metaSerialized.includes('23505') ||
+        metaSerialized.includes('UniqueConstraintViolation') ||
+        message.includes('23505')));
+
+  if (!isUnique) return false;
   if (targetField === undefined) return true;
 
+  return metaSerialized.includes(targetField) || message.includes(targetField);
+}
+
+export function isForeignKeyConstraintViolation(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false;
+  const code = readStringProperty(err, 'code');
+  if (code === 'P2003' || code === '23503') return true;
   const meta = (err as { meta?: unknown }).meta;
-  if (typeof meta !== 'object' || meta === null) return false;
-  const serialized = JSON.stringify(meta);
-  return serialized.includes(targetField);
+  if (typeof meta === 'object' && meta !== null) {
+    const serialized = JSON.stringify(meta);
+    if (serialized.includes('23503') || serialized.includes('ForeignKeyConstraintViolation')) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -155,3 +207,4 @@ export function getErrorLogInfo(err: unknown): {
   }
   return { errorClass };
 }
+

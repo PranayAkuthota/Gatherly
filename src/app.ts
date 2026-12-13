@@ -2,12 +2,13 @@ import express, { type Express, type RequestHandler } from 'express';
 import helmet from 'helmet';
 import { assertValidJwtSecret, type AppConfig } from './config.js';
 import type { PrismaClient } from './generated/prisma/client.js';
-import { unsupportedMediaTypeError } from './lib/errors.js';
 import { consoleLogger, type Logger } from './lib/logger.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { createErrorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createRequestLogger } from './middleware/requestLogger.js';
 import { createAuthRouter } from './modules/auth/routes.js';
+import { createBookingsRouter } from './modules/bookings/routes.js';
+import { createEventsRouter } from './modules/events/routes.js';
 
 export interface CreateAppDependencies {
   readonly db?: PrismaClient;
@@ -17,8 +18,6 @@ export interface CreateAppDependencies {
     auth: { readonly authenticate: RequestHandler; readonly requireAdmin: RequestHandler },
   ) => void;
 }
-
-const BODY_METHODS = new Set(['POST', 'PUT', 'PATCH']);
 
 /**
  * Application factory (D-32). Accepts injected configuration and dependencies.
@@ -39,20 +38,15 @@ export function createApp(config: AppConfig, deps: CreateAppDependencies = {}): 
     next();
   });
   app.use(createRequestLogger(logger));
-
-  // Enforce application/json before body parsing so non-JSON requests fail with 415 (Spec section 2.1, 5).
-  app.use((req, _res, next) => {
-    if (BODY_METHODS.has(req.method) && !req.is('application/json')) {
-      return next(unsupportedMediaTypeError());
-    }
-    next();
-  });
   app.use(express.json({ limit: '10kb' }));
 
+  const auth = createAuthMiddleware(deps.db, config.jwt.secret);
+
   app.use('/api/auth', createAuthRouter(config, deps.db));
+  app.use('/api/events', createEventsRouter(deps.db, auth));
+  app.use('/api/bookings', createBookingsRouter(deps.db, auth));
 
   if (deps.mountTestRoutes !== undefined) {
-    const auth = createAuthMiddleware(deps.db, config.jwt.secret);
     deps.mountTestRoutes(app, {
       authenticate: auth.authenticate,
       requireAdmin: auth.requireAdmin,

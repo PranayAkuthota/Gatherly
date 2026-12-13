@@ -50,7 +50,14 @@ describe('error formatting and classification (D-22, D-23, D-31)', () => {
       code: 'P2002',
       meta: { target: ['code'] },
     });
+    const rawDup = Object.assign(new Error('Raw query failed. Code: `23505`'), {
+      code: 'P2010',
+      meta: { driverAdapterError: { cause: { originalCode: '23505', constraint: { fields: ['code_key'] } } } },
+    });
     expect(isUniqueConstraintViolation(emailDup, 'email')).toBe(true);
     expect(isUniqueConstraintViolation(otherDup, 'email')).toBe(false);
+    expect(isUniqueConstraintViolation(rawDup, 'code_key')).toBe(true);
+    expect(isUniqueConstraintViolation(rawDup, 'email')).toBe(false);
   });
 });
+
