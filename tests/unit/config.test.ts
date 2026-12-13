@@ -3,6 +3,7 @@ import {
   PRODUCTION_BCRYPT_COST,
   loadConfigFromEnv,
   assertValidJwtSecret,
+  resolveExpressTrustProxy,
 } from '../../src/config.js';
 
 const VALID_SECRET = 'a-very-long-test-secret-of-at-least-32-bytes';
@@ -70,4 +71,23 @@ describe('application configuration (D-32, D-33)', () => {
       }),
     ).toThrow();
   });
+
+  it('resolves Express trust proxy safely: false by default, numeric hop count for single integer, or explicit proxy list', () => {
+    expect(resolveExpressTrustProxy([])).toBe(false);
+    expect(resolveExpressTrustProxy(['1'])).toBe(1);
+    expect(resolveExpressTrustProxy(['127.0.0.1', '10.0.0.1'])).toEqual(['127.0.0.1', '10.0.0.1']);
+  });
+
+  it.each(['true', 'all', '*', '0.0.0.0/0', '::/0'])(
+    'rejects blanket TRUSTED_PROXIES value %j',
+    (unsafeProxy) => {
+      expect(() =>
+        loadConfigFromEnv({
+          DATABASE_URL: VALID_DB,
+          JWT_SECRET: VALID_SECRET,
+          TRUSTED_PROXIES: unsafeProxy,
+        }),
+      ).toThrow();
+    },
+  );
 });

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/build.mjs",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "seed:admin": "node --env-file-if-exists=.env dist/scripts/seedAdmin.js",
     "test:unit": "vitest run --config vitest.unit.config.ts",

@@ -1,6 +1,6 @@
 import express, { type Express, type RequestHandler } from 'express';
 import helmet from 'helmet';
-import { assertValidJwtSecret, type AppConfig } from './config.js';
+import { assertValidJwtSecret, resolveExpressTrustProxy, type AppConfig } from './config.js';
 import type { PrismaClient } from './generated/prisma/client.js';
 import { consoleLogger, type Logger } from './lib/logger.js';
 import { createAuthMiddleware } from './middleware/auth.js';
@@ -30,7 +30,7 @@ export function createApp(config: AppConfig, deps: CreateAppDependencies = {}): 
   const app = express();
 
   // Explicit trusted proxy configuration; default is false so X-Forwarded-For is never trusted (D-29).
-  app.set('trust proxy', config.trustedProxies.length > 0 ? [...config.trustedProxies] : false);
+  app.set('trust proxy', resolveExpressTrustProxy(config.trustedProxies));
 
   app.use(helmet());
   app.use((_req, res, next) => {
@@ -41,6 +41,11 @@ export function createApp(config: AppConfig, deps: CreateAppDependencies = {}): 
   app.use(express.json({ limit: '10kb' }));
 
   const auth = createAuthMiddleware(deps.db, config.jwt.secret);
+
+  // Unauthenticated, DB-free health check for platform liveness probes (registered before 404).
+  app.get('/health', (_req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
 
   app.use('/api/auth', createAuthRouter(config, deps.db));
   app.use('/api/events', createEventsRouter(deps.db, auth));

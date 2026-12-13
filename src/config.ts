@@ -68,6 +68,26 @@ const envSchema = z.object({
   TRUSTED_PROXIES: z.string().optional(),
 });
 
+const UNSAFE_PROXY_VALUES = new Set(['true', 'all', '*', '0.0.0.0/0', '::/0']);
+
+/**
+ * Resolves configured TRUSTED_PROXIES into an Express `trust proxy` setting (D-29).
+ * - Empty: `false` (ignore forwarded headers; default for local development).
+ * - Single positive integer 1..5 (e.g., `["1"]`): numeric hop count for a single reverse proxy (Render).
+ * - Otherwise: explicit array of trusted proxy IPs/CIDRs/subnets.
+ */
+export function resolveExpressTrustProxy(
+  trustedProxies: readonly string[],
+): boolean | number | string[] {
+  if (trustedProxies.length === 0) {
+    return false;
+  }
+  if (trustedProxies.length === 1 && /^[1-5]$/.test(trustedProxies[0]!)) {
+    return Number(trustedProxies[0]);
+  }
+  return [...trustedProxies];
+}
+
 /**
  * Parses and validates runtime configuration from environment variables (D-32, D-33).
  * Never includes secret values in thrown errors.
@@ -97,6 +117,12 @@ export function loadConfigFromEnv(env: Record<string, string | undefined>): Serv
     .split(',')
     .map((entry) => entry.trim())
     .filter((entry) => entry.length > 0);
+
+  for (const entry of trustedProxies) {
+    if (UNSAFE_PROXY_VALUES.has(entry.toLowerCase())) {
+      throw new Error('Configuration error: TRUSTED_PROXIES must not be a blanket wildcard.');
+    }
+  }
 
   return {
     port: data.PORT,

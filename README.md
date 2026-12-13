@@ -197,7 +197,7 @@ openssl rand -base64 32
 | `BCRYPT_COST` | Password hash cost | Default `12` in production |
 | `LOGIN_RATE_LIMIT_MAX` / `_WINDOW_MINUTES` | Login rate limit | Default `5` per `15` minutes |
 | `REGISTRATION_RATE_LIMIT_MAX` / `_WINDOW_MINUTES` | Registration rate limit | Default `5` per `60` minutes |
-| `TRUSTED_PROXIES` | Comma-separated trusted proxy IPs | Empty by default (`trust proxy = false`) |
+| `TRUSTED_PROXIES` | Reverse-proxy trust setting | Empty by default (`false` in local dev); set `1` on Render to trust 1 reverse-proxy hop, or specify proxy IPs/CIDRs |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin seed inputs | Used only by `npm run seed:admin` |
 
 ---
@@ -272,7 +272,7 @@ npm run test:unit
 # Backend integration tests (requires .env.test pointing to local *_test PostgreSQL DB)
 npm run test:integration
 
-# Backend strict TypeScript check & production build
+# Backend strict TypeScript check & production build (runs Prisma Client generation + tsc)
 npx tsc --noEmit
 npm run build
 
@@ -284,14 +284,46 @@ npm --prefix frontend run build
 
 ---
 
+## Production Deployment (Render Backend + Vercel Frontend)
+
+### Backend on Render (Free Web Service + Managed/Neon PostgreSQL)
+
+- **Root Directory:** `.` (repository root)
+- **Build Command:**
+  ```sh
+  npm ci --include=dev && npm run build
+  ```
+  (`--include=dev` ensures `prisma` and `typescript` install even if `NODE_ENV=production` is set; `npm run build` runs `scripts/build.mjs` to generate Prisma Client before compiling `dist/`.)
+- **Start Command:**
+  ```sh
+  npx prisma migrate deploy && npm start
+  ```
+  (On Render's free tier without a separate pre-deploy hook, chaining `npx prisma migrate deploy` ensures pending migrations apply before starting `dist/server.js`.)
+- **Health Check Path:** `/health` (returns HTTP `200` `{ "status": "ok" }` without requiring auth or database access).
+- **Required Render Environment Variables:**
+  - `DATABASE_URL` — PostgreSQL connection string (with SSL enabled if required by your provider, e.g., Neon).
+  - `JWT_SECRET` — Random secret of at least 32 UTF-8 bytes (`openssl rand -base64 32`).
+  - `TRUSTED_PROXIES=1` — Trusts only the single Render reverse-proxy hop so rate limiting uses the real client IP without trusting spoofed leftmost `X-Forwarded-For` headers (blanket values like `true` or `*` are rejected at startup).
+- **Initial Admin Seed:** Render's free tier does not provide interactive shell access. Run `npm run build && npm run seed:admin` once from your local machine with `DATABASE_URL`, `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` pointing to the production database.
+
+### Frontend on Vercel (Same-Origin `/api` Rewrite, No CORS Needed)
+
+- **Vercel Root Directory:** `frontend`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **API Proxy Rewrite (`frontend/vercel.json`):**
+  Before deploying the frontend, replace `https://REPLACE_WITH_YOUR_RENDER_BACKEND_URL.onrender.com` in [`frontend/vercel.json`](frontend/vercel.json) with your actual Render backend service URL. Vercel rewrites `/api/:path*` to the Render backend and falls back SPA routes to `/index.html`, keeping browser API requests same-origin so no backend CORS configuration is required.
+
+---
+
 ## Verified Test Results
 
 All checks below were executed on the final repository state:
 
 | Check | Command | Result |
 |---|---|---|
-| Backend Unit Suite | `npm run test:unit` | **8 test files, 110/110 passed** |
-| Backend Integration Suite (`gatherly_test`) | `npm run test:integration` | **8 test files, 43/43 passed** |
+| Backend Unit Suite | `npm run test:unit` | **8 test files, 116/116 passed** |
+| Backend Integration Suite (`gatherly_test`) | `npm run test:integration` | **9 test files, 46/46 passed** |
 | Backend Typecheck | `npx tsc --noEmit` | **Passed (0 errors)** |
 | Backend Production Build | `npm run build` | **Passed** |
 | Prisma Migration Status (`gatherly_test`) | `npm run db:test -- migrate status` | **2/2 migrations applied, schema up to date** |
