@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "seed:admin": "node --env-file-if-exists=.env dist/scripts/seedAdmin.js",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:integration": "node --env-file-if-exists=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts",
     "db:test": "node scripts/prisma.mjs",
@@ -26,6 +29,10 @@
     "@prisma/client": "7.10.1",
     "bcrypt": "6.0.0",
     "express": "^5.3.0",
-    "pg": "8.23.1"
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "pg": "8.23.1",
+    "zod": "^4.6.7"
   }
 }
