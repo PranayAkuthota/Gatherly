@@ -6,7 +6,7 @@ import { assertSafeTestDatabaseUrl } from './databaseGuard.js';
  * Every table the application owns. When a table is added to the schema it must be added here.
  * The integration test DB-F02 fails until the list matches the database.
  */
-export const APPLICATION_TABLES = ['users'] as const;
+export const APPLICATION_TABLES = ['bookings', 'events', 'users'] as const;
 
 /** Prisma's migration history table. Tests read it but never truncate it. */
 export const MIGRATION_TABLE = '_prisma_migrations';
