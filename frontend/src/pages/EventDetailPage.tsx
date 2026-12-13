@@ -4,7 +4,7 @@ import { ArrowLeft, Calendar, CheckCircle2, MapPin, Minus, Plus, Ticket } from '
 import { useAuth } from '../auth/AuthContext';
 import { Alert } from '../components/Alert';
 import { createBooking, formatApiErrorMessage, getEvent } from '../lib/api';
-import { formatDateTime, formatPaise, multiplyPaiseToFormatted } from '../lib/format';
+import { formatDateTime, formatPaise, multiplyPaiseToFormatted, parseQuantityInput } from '../lib/format';
 import type { BookingResponse, EventResponse } from '../types/api';
 
 export function EventDetailPage() {
@@ -13,7 +13,7 @@ export function EventDetailPage() {
   const [event, setEvent] = useState<EventResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [quantity, setQuantity] = useState<number>(1);
+  const [quantityInput, setQuantityInput] = useState<string>('1');
   const [bookingBusy, setBookingBusy] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingResponse | null>(null);
@@ -25,7 +25,6 @@ export function EventDetailPage() {
     try {
       const res = await getEvent(session.token, id);
       setEvent(res.event);
-      setQuantity((q) => Math.max(1, Math.min(q, Math.max(1, res.event.seatsAvailable))));
     } catch (err) {
       setError(formatApiErrorMessage(err));
     } finally {
@@ -37,19 +36,23 @@ export function EventDetailPage() {
     void loadEvent();
   }, [loadEvent]);
 
+  const parsedQuantity = event ? parseQuantityInput(quantityInput, event.seatsAvailable) : null;
+  const validQuantity = parsedQuantity?.ok ? parsedQuantity.value : null;
+
   const handleBook = async (e: FormEvent) => {
     e.preventDefault();
     if (!session || !event) return;
     setBookingError(null);
 
-    if (!Number.isInteger(quantity) || quantity < 1) {
-      setBookingError('Ticket quantity must be a positive whole number.');
+    const check = parseQuantityInput(quantityInput, event.seatsAvailable);
+    if (!check.ok) {
+      setBookingError(check.message);
       return;
     }
 
     setBookingBusy(true);
     try {
-      const res = await createBooking(session.token, { eventId: event.id, quantity });
+      const res = await createBooking(session.token, { eventId: event.id, quantity: check.value });
       setConfirmedBooking(res.booking);
       setEvent((prev) =>
         prev
@@ -59,7 +62,7 @@ export function EventDetailPage() {
             }
           : prev,
       );
-      setQuantity(1);
+      setQuantityInput('1');
     } catch (err) {
       setBookingError(formatApiErrorMessage(err));
       void loadEvent();
@@ -203,44 +206,65 @@ export function EventDetailPage() {
                   <button
                     type="button"
                     aria-label="Decrease quantity"
-                    disabled={quantity <= 1 || bookingBusy}
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={validQuantity === null || validQuantity <= 1 || bookingBusy}
+                    onClick={() => {
+                      if (validQuantity !== null && validQuantity > 1) {
+                        setQuantityInput(String(validQuantity - 1));
+                        setBookingError(null);
+                      }
+                    }}
                     className="p-2.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
                   <input
                     id="ticket-quantity"
-                    type="number"
-                    min={1}
-                    max={event.seatsAvailable}
-                    value={quantity}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    aria-invalid={parsedQuantity !== null && !parsedQuantity.ok}
+                    aria-describedby={
+                      parsedQuantity !== null && !parsedQuantity.ok ? 'ticket-quantity-error' : undefined
+                    }
+                    value={quantityInput}
                     onChange={(e) => {
-                      const val = Number.parseInt(e.target.value, 10);
-                      if (Number.isNaN(val)) setQuantity(1);
-                      else setQuantity(Math.max(1, Math.min(event.seatsAvailable, val)));
+                      setQuantityInput(e.target.value);
+                      if (bookingError !== null) setBookingError(null);
                     }}
                     className="w-16 border-x border-slate-200 py-2 text-center text-sm font-semibold text-slate-900 focus:outline-none"
                   />
                   <button
                     type="button"
                     aria-label="Increase quantity"
-                    disabled={quantity >= event.seatsAvailable || bookingBusy}
-                    onClick={() => setQuantity((q) => Math.min(event.seatsAvailable, q + 1))}
+                    disabled={
+                      bookingBusy ||
+                      (parsedQuantity !== null && !parsedQuantity.ok && parsedQuantity.reason !== 'empty') ||
+                      (validQuantity !== null && validQuantity >= event.seatsAvailable)
+                    }
+                    onClick={() => {
+                      const next = validQuantity === null ? 1 : Math.min(event.seatsAvailable, validQuantity + 1);
+                      setQuantityInput(String(next));
+                      setBookingError(null);
+                    }}
                     className="p-2.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
+                {parsedQuantity && !parsedQuantity.ok && (
+                  <p id="ticket-quantity-error" className="mt-1.5 text-xs font-medium text-rose-600">
+                    {parsedQuantity.message}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-col items-start gap-3 sm:items-end">
                 <div className="sm:text-right">
                   <p className="text-xs text-slate-500">
-                    Total ({formatPaise(event.pricePaise)} × {quantity})
+                    Total ({formatPaise(event.pricePaise)} × {validQuantity ?? '—'})
                   </p>
                   <p className="text-2xl font-bold text-slate-900">
-                    {multiplyPaiseToFormatted(event.pricePaise, quantity)}
+                    {validQuantity !== null ? multiplyPaiseToFormatted(event.pricePaise, validQuantity) : '—'}
                   </p>
                 </div>
                 <button

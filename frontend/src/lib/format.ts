@@ -87,3 +87,44 @@ export function dateInputToIsoRange(dateStr: string, boundary: 'start' | 'end'):
   if (Number.isNaN(date.getTime())) return null;
   return date.toISOString();
 }
+
+export type QuantityParseResult =
+  | { readonly ok: true; readonly value: number }
+  | { readonly ok: false; readonly reason: 'empty' | 'invalid' | 'exceeds'; readonly message: string };
+
+/**
+ * Strictly parses a raw ticket quantity string against available inventory without clamping.
+ */
+export function parseQuantityInput(raw: string, seatsAvailable: number): QuantityParseResult {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return {
+      ok: false,
+      reason: 'empty',
+      message: `Enter a quantity between 1 and ${seatsAvailable}.`,
+    };
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return {
+      ok: false,
+      reason: 'invalid',
+      message: 'Ticket quantity must be a positive whole number.',
+    };
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    return {
+      ok: false,
+      reason: 'invalid',
+      message: 'Ticket quantity must be at least 1.',
+    };
+  }
+  if (parsed > seatsAvailable) {
+    return {
+      ok: false,
+      reason: 'exceeds',
+      message: `Only ${seatsAvailable} ${seatsAvailable === 1 ? 'seat is' : 'seats are'} available.`,
+    };
+  }
+  return { ok: true, value: parsed };
+}

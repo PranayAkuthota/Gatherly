@@ -3,6 +3,7 @@ import {
   formatPaise,
   multiplyPaiseToFormatted,
   paiseToRupeesInput,
+  parseQuantityInput,
   rupeesToPaise,
 } from '../lib/format';
 
@@ -24,5 +25,16 @@ describe('money formatting and conversion without floating-point drift', () => {
     expect(rupeesToPaise('-5')).toBeNull();
     expect(paiseToRupeesInput('49950')).toBe('499.50');
     expect(paiseToRupeesInput('50000')).toBe('500');
+  });
+
+  it('validates ticket quantity inputs strictly without clamping', () => {
+    expect(parseQuantityInput('1', 80)).toEqual({ ok: true, value: 1 });
+    expect(parseQuantityInput('43', 80)).toEqual({ ok: true, value: 43 });
+    expect(parseQuantityInput('80', 80)).toEqual({ ok: true, value: 80 });
+    expect(parseQuantityInput('', 80)).toMatchObject({ ok: false, reason: 'empty' });
+    expect(parseQuantityInput('0', 80)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(parseQuantityInput('abc', 80)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(parseQuantityInput('1.5', 80)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(parseQuantityInput('81', 80)).toMatchObject({ ok: false, reason: 'exceeds' });
   });
 });

@@ -180,4 +180,118 @@ describe('Customer event browsing, booking, and cancellation flows', () => {
     expect(await screen.findByText(/already started and can no longer be booked/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /confirm booking/i })).not.toBeInTheDocument();
   });
+
+  it('handles manual ticket quantity entry (1, 3, 43, max 80) and invalid/out-of-range inputs without snapping to 80', async () => {
+    const user = userEvent.setup();
+    const token = makeTestJwt('CUSTOMER');
+    const event80: EventResponse = {
+      ...SAMPLE_EVENTS[0]!,
+      id: 'eeeeeeee-1111-1111-1111-111111111111',
+      pricePaise: '10000', // ₹100
+      seatsTotal: 100,
+      seatsAvailable: 80,
+    };
+    let bookedPayload: { eventId: string; quantity: number } | null = null;
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url === '/api/auth/login') {
+          return jsonResponse({
+            token,
+            expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+          });
+        }
+        if (url === `/api/events/${event80.id}`) {
+          return jsonResponse({ event: event80 });
+        }
+        if (url === '/api/bookings' && init?.method === 'POST') {
+          bookedPayload = JSON.parse(String(init.body)) as { eventId: string; quantity: number };
+          return jsonResponse(
+            {
+              booking: {
+                id: 'ffffffff-1111-1111-1111-111111111111',
+                userId: '11111111-1111-1111-1111-111111111111',
+                eventId: event80.id,
+                quantity: bookedPayload.quantity,
+                unitPricePaise: '10000',
+                totalPricePaise: String(bookedPayload.quantity * 10000),
+                eventName: event80.name,
+                eventVenue: event80.venue,
+                eventStartsAt: event80.startsAt,
+                status: 'CONFIRMED',
+                bookedAt: new Date().toISOString(),
+                cancelledAt: null,
+              },
+            },
+            201,
+          );
+        }
+        return jsonResponse({ events: [] });
+      }),
+    );
+
+    renderAppAt([`/events/${event80.id}`]);
+    await user.type(screen.getByLabelText(/email address/i), 'cust@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Password123');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    const qtyInput = await screen.findByLabelText(/ticket quantity/i);
+    expect(qtyInput).toHaveValue('1');
+
+    // Clear and enter 3
+    await user.clear(qtyInput);
+    expect(qtyInput).toHaveValue('');
+    await user.type(qtyInput, '3');
+    expect(qtyInput).toHaveValue('3');
+    expect(screen.getByText('₹300')).toBeInTheDocument();
+
+    // Clear and enter 43 (must remain 43, NOT jump to 80)
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '43');
+    expect(qtyInput).toHaveValue('43');
+    expect(screen.getByText('₹4,300')).toBeInTheDocument();
+
+    // + and - buttons step by 1
+    await user.click(screen.getByRole('button', { name: /increase quantity/i }));
+    expect(qtyInput).toHaveValue('44');
+    await user.click(screen.getByRole('button', { name: /decrease quantity/i }));
+    expect(qtyInput).toHaveValue('43');
+
+    // Clear and enter max 80
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '80');
+    expect(qtyInput).toHaveValue('80');
+    expect(screen.getByText('₹8,000')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /increase quantity/i })).toBeDisabled();
+
+    // Enter out-of-range 81 -> shows error without replacing valid behavior or clamping silently
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '81');
+    expect(qtyInput).toHaveValue('81');
+    expect(screen.getByText(/only 80 seats are available/i)).toBeInTheDocument();
+
+    // Enter 0 -> handled safely
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '0');
+    expect(qtyInput).toHaveValue('0');
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
+    expect(bookedPayload).toBeNull();
+
+    // Enter 1, then 43 and confirm booking reserves exactly 43
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '1');
+    expect(qtyInput).toHaveValue('1');
+    expect(screen.getByRole('button', { name: /decrease quantity/i })).toBeDisabled();
+
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '43');
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
+
+    await waitFor(() => {
+      expect(bookedPayload).toEqual({ eventId: event80.id, quantity: 43 });
+    });
+    expect(await screen.findByText(/booking confirmed!/i)).toBeInTheDocument();
+  });
 });
