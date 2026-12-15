@@ -7,7 +7,7 @@ import {
 } from '../../lib/validation.js';
 
 export const MAX_EVENT_PRICE_PAISE = 100_000_000;
-const MAX_INT4 = 2_147_483_647;
+export const MAX_INT4 = 2_147_483_647;
 const MAX_DESCRIPTION_CHARACTERS = 2000;
 
 const ISO_OFFSET_PATTERN =

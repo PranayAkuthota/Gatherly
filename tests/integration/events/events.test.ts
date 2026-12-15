@@ -382,4 +382,128 @@ describe('Events API (D-10, D-11, D-24, D-40 to D-46, D-49, D-50)', () => {
     expect(delBlocked.status).toBe(409);
     expect(delBlocked.body.error.code).toBe('EVENT_HAS_BOOKINGS');
   });
+
+  it('guards POST /:id/seats against INT4 overflow while distinguishing 404, exact MAX_INT4, and concurrent races', async () => {
+    const MAX_INT4 = 2_147_483_647;
+    const app = createAuthTestApp(open().db);
+    const admin = await createRegisteredUser(app, open().db, { email: 'admin@example.com', role: 'ADMIN' });
+
+    const missingNormal = await request(app)
+      .post('/api/events/11111111-1111-1111-1111-111111111111/seats')
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ additionalSeats: 10 });
+    expect(missingNormal.status).toBe(404);
+    expect(missingNormal.body.error.code).toBe('EVENT_NOT_FOUND');
+
+    const missingMax = await request(app)
+      .post('/api/events/11111111-1111-1111-1111-111111111111/seats')
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ additionalSeats: MAX_INT4 });
+    expect(missingMax.status).toBe(404);
+    expect(missingMax.body.error.code).toBe('EVENT_NOT_FOUND');
+
+    const evt = await open().db.event.create({
+      data: {
+        code: 'CAP-1',
+        codeKey: 'cap-1',
+        name: 'Capacity Test',
+        venue: 'Stadium',
+        category: 'Sports',
+        startsAt: new Date(Date.now() + 48 * 3_600_000),
+        pricePaise: 1000n,
+        seatsTotal: 10,
+        seatsAvailable: 7,
+      },
+    });
+
+    // Normal valid increment succeeds and preserves seatsTotal - seatsAvailable delta
+    const validAdd = await request(app)
+      .post(`/api/events/${evt.id}/seats`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ additionalSeats: 5 });
+    expect(validAdd.status).toBe(200);
+    expect(validAdd.body.event.seatsTotal).toBe(15);
+    expect(validAdd.body.event.seatsAvailable).toBe(12);
+
+    // Large increment overflow returns 400 VALIDATION_ERROR on additionalSeats without changing counters
+    const largeOverflow = await request(app)
+      .post(`/api/events/${evt.id}/seats`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ additionalSeats: MAX_INT4 });
+    expect(largeOverflow.status).toBe(400);
+    expect(largeOverflow.body.error.code).toBe('VALIDATION_ERROR');
+    expect(largeOverflow.body.error.details).toContainEqual(
+      expect.objectContaining({ field: 'additionalSeats' }),
+    );
+    const afterLargeOverflow = await open().db.event.findUnique({ where: { id: evt.id } });
+    expect(afterLargeOverflow!.seatsTotal).toBe(15);
+    expect(afterLargeOverflow!.seatsAvailable).toBe(12);
+
+    // Exact MAX_INT4 boundary succeeds
+    const exactMax = await request(app)
+      .post(`/api/events/${evt.id}/seats`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ additionalSeats: MAX_INT4 - 15 });
+    expect(exactMax.status).toBe(200);
+    expect(exactMax.body.event.seatsTotal).toBe(MAX_INT4);
+    expect(exactMax.body.event.seatsAvailable).toBe(MAX_INT4 - 3);
+
+    // One-seat overflow above MAX_INT4 is rejected without changing counters
+    const oneSeatOverflow = await request(app)
+      .post(`/api/events/${evt.id}/seats`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ additionalSeats: 1 });
+    expect(oneSeatOverflow.status).toBe(400);
+    expect(oneSeatOverflow.body.error.code).toBe('VALIDATION_ERROR');
+    expect(oneSeatOverflow.body.error.details).toContainEqual(
+      expect.objectContaining({ field: 'additionalSeats' }),
+    );
+    const afterOneOverflow = await open().db.event.findUnique({ where: { id: evt.id } });
+    expect(afterOneOverflow!.seatsTotal).toBe(MAX_INT4);
+    expect(afterOneOverflow!.seatsAvailable).toBe(MAX_INT4 - 3);
+
+    // Concurrent increments that individually fit but collectively exceed MAX_INT4:
+    // exactly one succeeds (200) and one rejects (400), regardless of arrival order.
+    const raceEvt = await open().db.event.create({
+      data: {
+        code: 'CAP-RACE',
+        codeKey: 'cap-race',
+        name: 'Capacity Race',
+        venue: 'Arena',
+        category: 'Sports',
+        startsAt: new Date(Date.now() + 48 * 3_600_000),
+        pricePaise: 1000n,
+        seatsTotal: 10,
+        seatsAvailable: 6,
+      },
+    });
+
+    const firstDelta = 1_500_000_000;
+    const secondDelta = 1_000_000_000;
+    const [r1, r2] = await Promise.all([
+      request(app)
+        .post(`/api/events/${raceEvt.id}/seats`)
+        .set('Authorization', `Bearer ${admin.token}`)
+        .send({ additionalSeats: firstDelta }),
+      request(app)
+        .post(`/api/events/${raceEvt.id}/seats`)
+        .set('Authorization', `Bearer ${admin.token}`)
+        .send({ additionalSeats: secondDelta }),
+    ]);
+
+    expect([r1.status, r2.status].sort((a, b) => a - b)).toEqual([200, 400]);
+    const winner = r1.status === 200 ? r1 : r2;
+    const loser = r1.status === 400 ? r1 : r2;
+
+    expect(loser.body.error.code).toBe('VALIDATION_ERROR');
+    expect(loser.body.error.details).toContainEqual(
+      expect.objectContaining({ field: 'additionalSeats' }),
+    );
+
+    const finalRaceRow = await open().db.event.findUnique({ where: { id: raceEvt.id } });
+    expect(finalRaceRow!.seatsTotal).toBe(winner.body.event.seatsTotal);
+    expect(finalRaceRow!.seatsAvailable).toBe(winner.body.event.seatsAvailable);
+    expect([10 + firstDelta, 10 + secondDelta]).toContain(finalRaceRow!.seatsTotal);
+    expect(finalRaceRow!.seatsAvailable).toBe(finalRaceRow!.seatsTotal - 4);
+  });
 });

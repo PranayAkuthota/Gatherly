@@ -14,6 +14,7 @@ import { validateUuid } from '../../lib/validation.js';
 import { requireJsonContentType } from '../../middleware/requireJson.js';
 import { toEventResponse, type EventRecord } from './mapper.js';
 import {
+  MAX_INT4,
   escapeLikePattern,
   validateAddSeatsBody,
   validateCreateEventBody,
@@ -214,23 +215,42 @@ export function createEventsRouter(
 
     const client = requireDb(db);
     const { additionalSeats } = validated.value;
+    const maxCurrentSeatsTotal = MAX_INT4 - additionalSeats;
 
-    const rows = await client.$queryRaw<EventRecord[]>`
-      UPDATE "events"
-      SET "seats_total" = "seats_total" + ${additionalSeats},
-          "seats_available" = "seats_available" + ${additionalSeats},
-          "updated_at" = statement_timestamp()
-      WHERE "id" = ${id}::uuid
-      RETURNING "id", "code", "name", "venue", "category", "description",
-                "starts_at" AS "startsAt", "price_paise" AS "pricePaise",
-                "seats_total" AS "seatsTotal", "seats_available" AS "seatsAvailable",
-                "created_at" AS "createdAt", "updated_at" AS "updatedAt"
-    `;
+    const updated = await client.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<EventRecord[]>`
+        UPDATE "events"
+        SET "seats_total" = "seats_total" + ${additionalSeats},
+            "seats_available" = "seats_available" + ${additionalSeats},
+            "updated_at" = statement_timestamp()
+        WHERE "id" = ${id}::uuid
+          AND "seats_total" <= ${maxCurrentSeatsTotal}
+        RETURNING "id", "code", "name", "venue", "category", "description",
+                  "starts_at" AS "startsAt", "price_paise" AS "pricePaise",
+                  "seats_total" AS "seatsTotal", "seats_available" AS "seatsAvailable",
+                  "created_at" AS "createdAt", "updated_at" AS "updatedAt"
+      `;
 
-    const updated = rows[0];
-    if (updated === undefined) {
-      throw eventNotFoundError();
-    }
+      const updatedRow = rows[0];
+      if (updatedRow !== undefined) {
+        return updatedRow;
+      }
+
+      const existing = await tx.event.findUnique({
+        where: { id },
+        select: { id: true },
+      });
+      if (existing === null) {
+        throw eventNotFoundError();
+      }
+
+      throw validationError([
+        {
+          field: 'additionalSeats',
+          message: `additionalSeats would exceed the maximum supported total seats (${MAX_INT4}).`,
+        },
+      ]);
+    });
 
     res.status(200).json({ event: toEventResponse(updated) });
   });
