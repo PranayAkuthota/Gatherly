@@ -103,87 +103,189 @@ const PG_CONNECTIVITY_CODES = new Set([
   '57P01',
   '57P02',
   '57P03',
+  '53300',
   '08000',
   '08001',
   '08006',
   '08P01',
 ]);
+const ADAPTER_CONNECTIVITY_KINDS = new Set([
+  'DatabaseNotReachable',
+  'ConnectionClosed',
+  'SocketTimeout',
+  'TlsConnectionError',
+  'TooManyConnections',
+]);
+const MAX_ERROR_TRAVERSAL_DEPTH = 5;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
 
 function readStringProperty(value: unknown, key: string): string | undefined {
-  if (typeof value !== 'object' || value === null) return undefined;
-  const prop = (value as Record<string, unknown>)[key];
+  if (!isRecord(value)) return undefined;
+  const prop = value[key];
   return typeof prop === 'string' ? prop : undefined;
+}
+
+function collectErrorNodes(err: unknown): Record<string, unknown>[] {
+  const nodes: Record<string, unknown>[] = [];
+  const seen = new Set<object>();
+
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > MAX_ERROR_TRAVERSAL_DEPTH || !isRecord(value) || seen.has(value)) {
+      return;
+    }
+    seen.add(value);
+    nodes.push(value);
+
+    visit(value.cause, depth + 1);
+    visit(value.originalError, depth + 1);
+    if (isRecord(value.meta)) {
+      visit(value.meta, depth + 1);
+      visit(value.meta.driverAdapterError, depth + 1);
+    }
+  };
+
+  visit(err, 0);
+  return nodes;
+}
+
+interface NodeConstraintMetadata {
+  readonly fields: string[];
+  readonly indexes: string[];
+  readonly table: string | undefined;
+}
+
+function collectTargetEntries(fields: string[], indexes: string[], value: unknown): void {
+  const entries = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
+  for (const item of entries) {
+    if (typeof item !== 'string') continue;
+    if (item.endsWith('_key')) {
+      indexes.push(item);
+    } else {
+      fields.push(item);
+    }
+  }
+}
+
+function collectConstraintShape(source: Record<string, unknown>, fields: string[], indexes: string[]): void {
+  collectTargetEntries(fields, indexes, source.target);
+  if (typeof source.constraint === 'string') {
+    indexes.push(source.constraint);
+  } else if (isRecord(source.constraint)) {
+    collectTargetEntries(fields, indexes, source.constraint.fields);
+    const idx = readStringProperty(source.constraint, 'index');
+    if (idx !== undefined) {
+      indexes.push(idx);
+    }
+  }
+}
+
+function extractNodeConstraintMetadata(node: Record<string, unknown>): NodeConstraintMetadata {
+  const fields: string[] = [];
+  const indexes: string[] = [];
+
+  collectConstraintShape(node, fields, indexes);
+  let table = readStringProperty(node, 'table');
+
+  if (isRecord(node.meta)) {
+    collectConstraintShape(node.meta, fields, indexes);
+    table ??= readStringProperty(node.meta, 'table');
+  }
+
+  return { fields, indexes, table };
+}
+
+function matchesTargetField(meta: NodeConstraintMetadata, targetField: string): boolean {
+  if (meta.fields.includes(targetField)) {
+    return true;
+  }
+  for (const index of meta.indexes) {
+    if (index === targetField) {
+      return true;
+    }
+    if (meta.table !== undefined) {
+      if (index === `${meta.table}_${targetField}_key`) {
+        return true;
+      }
+    } else if (index.endsWith(`_${targetField}_key`) || index === `${targetField}_key`) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isNodeUniqueViolation(node: Record<string, unknown>): boolean {
+  const code = readStringProperty(node, 'code');
+  const originalCode = readStringProperty(node, 'originalCode');
+  const kind = readStringProperty(node, 'kind');
+  return (
+    code === 'P2002' ||
+    code === '23505' ||
+    originalCode === '23505' ||
+    kind === 'UniqueConstraintViolation'
+  );
 }
 
 /**
  * Inspects an error tree (depth-bounded) to detect database connectivity failures (D-23).
  */
 export function isDatabaseConnectivityError(err: unknown): boolean {
-  const seen = new Set<object>();
-
-  const check = (value: unknown, depth: number): boolean => {
-    if (depth > 4 || typeof value !== 'object' || value === null || seen.has(value)) {
-      return false;
-    }
-    seen.add(value);
-
-    const name = value.constructor?.name ?? '';
+  for (const node of collectErrorNodes(err)) {
+    const name = node.constructor?.name ?? '';
     if (name === 'PrismaClientInitializationError') return true;
 
-    const code = readStringProperty(value, 'code');
+    const code = readStringProperty(node, 'code');
     if (code !== undefined && (PRISMA_CONNECTIVITY_CODES.has(code) || PG_CONNECTIVITY_CODES.has(code))) {
       return true;
     }
 
-    const message = readStringProperty(value, 'message') ?? '';
-    if (/ECONNREFUSED|ENOTFOUND|ETIMEDOUT|Can't reach database server|Connection terminated/i.test(message)) {
+    const originalCode = readStringProperty(node, 'originalCode');
+    if (originalCode !== undefined && PG_CONNECTIVITY_CODES.has(originalCode)) {
       return true;
     }
 
-    const rec = value as Record<string, unknown>;
-    return (
-      check(rec.cause, depth + 1) ||
-      check(rec.originalError, depth + 1) ||
-      check((rec.meta as Record<string, unknown> | undefined)?.driverAdapterError, depth + 1)
-    );
-  };
+    const kind = readStringProperty(node, 'kind');
+    if (kind !== undefined && ADAPTER_CONNECTIVITY_KINDS.has(kind)) {
+      return true;
+    }
 
-  return check(err, 0);
+    const message = readStringProperty(node, 'message') ?? '';
+    if (/ECONNREFUSED|ENOTFOUND|ETIMEDOUT|Can't reach database server|Connection terminated/i.test(message)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /**
- * Checks whether an error is a Prisma P2002 unique violation, optionally scoped to a column/constraint.
+ * Checks whether an error is a unique constraint violation, optionally scoped to a column/constraint.
  * Global P2002 mapping is forbidden by D-23; call only on the specific operation that expects it.
  */
 export function isUniqueConstraintViolation(err: unknown, targetField?: string): boolean {
-  if (typeof err !== 'object' || err === null) return false;
-  const code = readStringProperty(err, 'code');
-  const meta = (err as { meta?: unknown }).meta;
-  const metaSerialized = typeof meta === 'object' && meta !== null ? JSON.stringify(meta) : '';
-  const message = readStringProperty(err, 'message') ?? '';
-
-  const isUnique =
-    code === 'P2002' ||
-    code === '23505' ||
-    (code === 'P2010' &&
-      (metaSerialized.includes('23505') ||
-        metaSerialized.includes('UniqueConstraintViolation') ||
-        message.includes('23505')));
-
-  if (!isUnique) return false;
-  if (targetField === undefined) return true;
-
-  return metaSerialized.includes(targetField) || message.includes(targetField);
+  for (const node of collectErrorNodes(err)) {
+    if (!isNodeUniqueViolation(node)) continue;
+    if (targetField === undefined) return true;
+    if (matchesTargetField(extractNodeConstraintMetadata(node), targetField)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function isForeignKeyConstraintViolation(err: unknown): boolean {
-  if (typeof err !== 'object' || err === null) return false;
-  const code = readStringProperty(err, 'code');
-  if (code === 'P2003' || code === '23503') return true;
-  const meta = (err as { meta?: unknown }).meta;
-  if (typeof meta === 'object' && meta !== null) {
-    const serialized = JSON.stringify(meta);
-    if (serialized.includes('23503') || serialized.includes('ForeignKeyConstraintViolation')) {
+  for (const node of collectErrorNodes(err)) {
+    const code = readStringProperty(node, 'code');
+    const originalCode = readStringProperty(node, 'originalCode');
+    const kind = readStringProperty(node, 'kind');
+    if (
+      code === 'P2003' ||
+      code === '23503' ||
+      originalCode === '23503' ||
+      kind === 'ForeignKeyConstraintViolation'
+    ) {
       return true;
     }
   }
