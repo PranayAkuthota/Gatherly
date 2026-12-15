@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Unit, PostgreSQL 16 Integration & Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gatherly_ci
+          POSTGRES_PASSWORD: gatherly_ci_password
+          POSTGRES_DB: gatherly_test
+        ports:
+          - '5432:5432'
+        options: >-
+          --health-cmd="pg_isready -h 127.0.0.1 -p 5432 -U gatherly_ci -d gatherly_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Configure ephemeral CI test database env
+        run: |
+          printf 'TEST_DATABASE_URL=postgresql://gatherly_ci:gatherly_ci_password@127.0.0.1:5432/gatherly_test\n' > .env.test
+
+      - name: Generate Prisma Client
+        run: npm run db:generate:test
+
+      - name: Apply and verify Prisma migrations
+        run: |
+          npm run db:test -- migrate deploy
+          npm run db:test -- migrate status
+
+      - name: Typecheck backend
+        run: npx tsc --noEmit
+
+      - name: Run backend unit tests
+        run: npm run test:unit
+
+      - name: Run backend integration tests
+        run: npm run test:integration
+
+      - name: Build backend
+        run: npm run build
+
+  frontend:
+    name: Frontend (RTL Tests, Typecheck & Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Run frontend tests
+        run: npm --prefix frontend test
+
+      - name: Typecheck frontend
+        run: npm --prefix frontend run typecheck
+
+      - name: Build frontend
+        run: npm --prefix frontend run build
