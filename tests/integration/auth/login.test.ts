@@ -1,8 +1,10 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import request from 'supertest';
+import bcrypt from 'bcrypt';
 import { openTestDatabase, type TestDatabase } from '../../support/database.js';
 import { createAuthTestApp } from '../../support/authTestApp.js';
 import { verifyAuthToken } from '../../../src/modules/auth/jwt.js';
+import type { ErrorLogEntry, Logger, RequestLogEntry } from '../../../src/lib/logger.js';
 import { testConfig } from '../../support/testConfig.js';
 import { createPrismaClient } from '../../../src/db/client.js';
 
@@ -28,6 +30,10 @@ describe('POST /api/auth/login', () => {
 
   beforeEach(async () => {
     await open().reset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('logs in with normalized email and returns HS256 JWT token and expiresAt', async () => {
@@ -76,6 +82,85 @@ describe('POST /api/auth/login', () => {
     expect(unknownEmail.status).toBe(401);
     expect(wrongPass.body).toEqual(unknownEmail.body);
     expect(wrongPass.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('runs bcrypt.compare using a memoized dummy hash on unknown emails without timing short-circuit', async () => {
+    const app = createAuthTestApp(open().db);
+
+    await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Bob', email: 'bob@example.com', password: 'ValidPassword123' });
+
+    const hashSpy = vi.spyOn(bcrypt, 'hash');
+    const compareSpy = vi.spyOn(bcrypt, 'compare');
+
+    const [unknownOne, unknownTwo] = await Promise.all([
+      request(app)
+        .post('/api/auth/login')
+        .send({ email: 'missing1@example.com', password: 'ValidPassword123' }),
+      request(app)
+        .post('/api/auth/login')
+        .send({ email: 'missing2@example.com', password: 'gatherly-timing-guard' }),
+    ]);
+
+    const wrongPass = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'bob@example.com', password: 'WrongPassword' });
+
+    expect(unknownOne.status).toBe(401);
+    expect(unknownTwo.status).toBe(401);
+    expect(wrongPass.status).toBe(401);
+    expect(unknownOne.body).toEqual(wrongPass.body);
+    expect(unknownTwo.body).toEqual(wrongPass.body);
+
+    // Concurrent unknown-email requests share one dummy hash generated at config.bcryptCost.
+    expect(hashSpy).toHaveBeenCalledTimes(1);
+    expect(hashSpy).toHaveBeenCalledWith('gatherly-timing-guard', testConfig.bcryptCost);
+    expect(compareSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('clears the cached dummy hash Promise on hashing failure and recovers on retry', async () => {
+    const logs: Array<RequestLogEntry | ErrorLogEntry> = [];
+    const captureLogger: Logger = {
+      info: (entry) => logs.push(entry),
+      error: (entry) => logs.push(entry),
+    };
+    const app = createAuthTestApp(open().db, { logger: captureLogger });
+
+    const hashSpy = vi
+      .spyOn(bcrypt, 'hash')
+      .mockImplementationOnce(() => Promise.reject(new Error('Simulated bcrypt failure secret_hash_detail')));
+    const compareSpy = vi.spyOn(bcrypt, 'compare');
+
+    const submittedPassword = 'SuperSecretAttemptPassword1!';
+    const first = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'missing@example.com', password: submittedPassword });
+
+    expect(first.status).toBe(500);
+    expect(first.body).toEqual({
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: expect.any(String),
+      },
+    });
+    expect(JSON.stringify(first.body)).not.toContain('Simulated bcrypt failure');
+    expect(JSON.stringify(first.body)).not.toContain('secret_hash_detail');
+    expect(JSON.stringify(first.body)).not.toContain(submittedPassword);
+    expect(JSON.stringify(logs)).not.toContain('Simulated bcrypt failure');
+    expect(JSON.stringify(logs)).not.toContain('secret_hash_detail');
+    expect(JSON.stringify(logs)).not.toContain(submittedPassword);
+    expect(compareSpy).not.toHaveBeenCalled();
+
+    // Subsequent unknown-email attempt retries dummy hash generation instead of reusing a rejected Promise.
+    const second = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'still-missing@example.com', password: submittedPassword });
+
+    expect(second.status).toBe(401);
+    expect(second.body.error.code).toBe('INVALID_CREDENTIALS');
+    expect(hashSpy).toHaveBeenCalledTimes(2);
+    expect(compareSpy).toHaveBeenCalledTimes(1);
   });
 
   it('does not apply registration length/composition policy to login passwords', async () => {

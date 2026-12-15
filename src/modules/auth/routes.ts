@@ -22,6 +22,19 @@ export function createAuthRouter(config: AppConfig, db: PrismaClient | undefined
   const router = Router();
   const registrationLimiter = createRateLimiter(config.rateLimit.registration);
   const loginLimiter = createRateLimiter(config.rateLimit.login);
+  let dummyHashPromise: Promise<string> | undefined;
+
+  const getDummyPasswordHash = (): Promise<string> => {
+    if (dummyHashPromise === undefined) {
+      dummyHashPromise = bcrypt
+        .hash('gatherly-timing-guard', config.bcryptCost)
+        .catch((err: unknown) => {
+          dummyHashPromise = undefined;
+          throw err;
+        });
+    }
+    return dummyHashPromise;
+  };
 
   router.post('/register', requireJsonContentType, registrationLimiter, async (req, res) => {
     const validated = validateRegisterBody(req.body);
@@ -85,12 +98,9 @@ export function createAuthRouter(config: AppConfig, db: PrismaClient | undefined
       select: { id: true, role: true, passwordHash: true },
     });
 
-    if (user === null) {
-      throw invalidCredentialsError();
-    }
-
-    const matches = await bcrypt.compare(validated.value.password, user.passwordHash);
-    if (!matches) {
+    const candidateHash = user !== null ? user.passwordHash : await getDummyPasswordHash();
+    const matches = await bcrypt.compare(validated.value.password, candidateHash);
+    if (user === null || !matches) {
       throw invalidCredentialsError();
     }
 
